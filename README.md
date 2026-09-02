@@ -39,3 +39,9 @@ pytest
 Configuration uses environment variables prefixed with `AI_STYLIST_`. Copy `backend/.env.example` to `backend/.env` to override local defaults. Runtime SQLite files are not committed.
 
 The current prototype is deliberately single-user and has no authentication. Database state will be authoritative when later wardrobe operations coordinate database records with local image cleanup.
+
+## Wardrobe data model
+
+The first wardrobe schema uses controlled category, color, season, and occasion vocabularies. Seasons and occasions are normalized association records; an all-season item has all four season records rather than a special database value. Create and update schemas require at least one season and one occasion so items retain the structured context needed by later filtering and recommendation logic.
+
+API schemas are prepared for future create, read, and partial-update operations, but no clothing-item HTTP routes exist yet. When a future PATCH request supplies `seasons` or `occasions`, the supplied list will replace the item's complete existing set rather than adding to it.

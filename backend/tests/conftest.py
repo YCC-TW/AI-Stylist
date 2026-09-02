@@ -3,6 +3,7 @@ from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy.engine import Engine
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.db.base import Base
@@ -11,15 +12,34 @@ from app.main import create_app
 
 
 @pytest.fixture
-def client(tmp_path: Path) -> Generator[TestClient, None, None]:
+def db_engine(tmp_path: Path) -> Generator[Engine, None, None]:
     database_url = f"sqlite:///{(tmp_path / 'test.db').as_posix()}"
     test_engine = build_engine(database_url)
+    Base.metadata.create_all(test_engine)
+    yield test_engine
+    Base.metadata.drop_all(test_engine)
+    test_engine.dispose()
+
+
+@pytest.fixture
+def db_session(db_engine: Engine) -> Generator[Session, None, None]:
     testing_session = sessionmaker(
-        bind=test_engine,
+        bind=db_engine,
         autoflush=False,
         expire_on_commit=False,
     )
-    Base.metadata.create_all(test_engine)
+    with testing_session() as session:
+        yield session
+        session.rollback()
+
+
+@pytest.fixture
+def client(db_engine: Engine) -> Generator[TestClient, None, None]:
+    testing_session = sessionmaker(
+        bind=db_engine,
+        autoflush=False,
+        expire_on_commit=False,
+    )
 
     def override_get_db() -> Generator[Session, None, None]:
         with testing_session() as session:
@@ -32,5 +52,3 @@ def client(tmp_path: Path) -> Generator[TestClient, None, None]:
         yield test_client
 
     application.dependency_overrides.clear()
-    Base.metadata.drop_all(test_engine)
-    test_engine.dispose()
