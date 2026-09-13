@@ -14,7 +14,7 @@ Build a minimal virtual wardrobe that can store clothing items with images and s
 
 ## Backend foundation
 
-The backend foundation uses Python, FastAPI, synchronous SQLAlchemy, SQLite, and Alembic. It currently exposes only a database-backed health check; the wardrobe data model and CRUD API are intentionally deferred.
+The backend foundation uses Python, FastAPI, synchronous SQLAlchemy, SQLite, and Alembic. It includes a database-backed health check and the route/service structure used by the wardrobe API.
 
 ### Local setup
 
@@ -44,4 +44,6 @@ The current prototype is deliberately single-user and has no authentication. Dat
 
 The first wardrobe schema uses controlled category, color, season, and occasion vocabularies. Seasons and occasions are normalized association records; an all-season item has all four season records rather than a special database value. Create and update schemas require at least one season and one occasion so items retain the structured context needed by later filtering and recommendation logic.
 
-API schemas are prepared for future create, read, and partial-update operations, but no clothing-item HTTP routes exist yet. When a future PATCH request supplies `seasons` or `occasions`, the supplied list will replace the item's complete existing set rather than adding to it.
+API schemas separate user-supplied wardrobe metadata from backend-generated image metadata. When a future PATCH request supplies `seasons` or `occasions`, the supplied list will replace the item's complete existing set rather than adding to it.
+
+The first wardrobe API supports creating an item with multipart `metadata` JSON and an `image`, listing items, retrieving one item, and retrieving its image. Images are validated with Pillow and stored under `backend/data/uploads/` with UUID filenames. Accepted formats are JPEG, PNG, and WebP, up to 10 MB.

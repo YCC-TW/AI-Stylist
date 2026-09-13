@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session, sessionmaker
 from app.db.base import Base
 from app.db.session import build_engine, get_db
 from app.main import create_app
+from app.services.image_storage import ImageStorage, get_image_storage
 
 
 @pytest.fixture
@@ -34,7 +35,20 @@ def db_session(db_engine: Engine) -> Generator[Session, None, None]:
 
 
 @pytest.fixture
-def client(db_engine: Engine) -> Generator[TestClient, None, None]:
+def upload_directory(tmp_path: Path) -> Path:
+    return tmp_path / "uploads"
+
+
+@pytest.fixture
+def image_storage(upload_directory: Path) -> ImageStorage:
+    return ImageStorage(upload_directory, max_size_bytes=10 * 1024 * 1024)
+
+
+@pytest.fixture
+def client(
+    db_engine: Engine,
+    image_storage: ImageStorage,
+) -> Generator[TestClient, None, None]:
     testing_session = sessionmaker(
         bind=db_engine,
         autoflush=False,
@@ -47,6 +61,7 @@ def client(db_engine: Engine) -> Generator[TestClient, None, None]:
 
     application = create_app()
     application.dependency_overrides[get_db] = override_get_db
+    application.dependency_overrides[get_image_storage] = lambda: image_storage
 
     with TestClient(application) as test_client:
         yield test_client

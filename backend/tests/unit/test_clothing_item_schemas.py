@@ -13,10 +13,6 @@ def valid_item_data() -> dict[str, object]:
         "primary_color": "navy",
         "secondary_color": "gray",
         "formality_level": 4,
-        "image_path": "uploads/navy-blazer.webp",
-        "image_original_name": "navy-blazer.webp",
-        "image_mime_type": "image/webp",
-        "image_size_bytes": 2048,
         "notes": "Suitable for interviews and work.",
         "seasons": ["spring", "fall", "winter"],
         "occasions": ["work", "interview"],
@@ -73,9 +69,9 @@ def test_invalid_formality_level_is_rejected(formality_level: int) -> None:
         ClothingItemCreate.model_validate(data)
 
 
-def test_non_positive_image_size_is_rejected() -> None:
+def test_create_schema_rejects_internal_image_metadata() -> None:
     data = valid_item_data()
-    data["image_size_bytes"] = 0
+    data["image_path"] = "uploads/client-controlled.png"
 
     with pytest.raises(ValidationError):
         ClothingItemCreate.model_validate(data)
