@@ -1,0 +1,58 @@
+:root { font-family: system-ui, sans-serif; color: #24352d; background: #f6f5f0; font-synthesis: none; line-height: 1.5; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+button, input, select, textarea { font: inherit; }
+button { cursor: pointer; border: 1px solid #294c3e; border-radius: 7px; padding: .7rem 1rem; background: #294c3e; color: white; }
+button:hover:not(:disabled) { filter: brightness(.92); }
+button:disabled { opacity: .6; cursor: wait; }
+:focus-visible { outline: 3px solid #ab651a; outline-offset: 4px; }
+h1 { font-size: clamp(1.8rem, 4vw, 2.5rem); line-height: 1.2; margin: .4rem 0 1.5rem; overflow-wrap: anywhere; }
+h1:focus { outline: none; }
+h2 { font-size: 1.35rem; }
+p { margin: .6rem 0 1rem; }
+.site-header { padding: 1.2rem max(1.25rem, calc((100% - 1120px) / 2)); display: flex; gap: 1rem; justify-content: space-between; border-bottom: 1px solid #d8ddd6; background: white; align-items: center; }
+.brand { font-size: 1.4rem; font-weight: 750; letter-spacing: -.04em; }
+.site-header > :last-child, footer, small { color: #56665c; }
+main { max-width: 1120px; margin: 0 auto; padding: 2.5rem 1.25rem; min-height: 80vh; }
+.page-heading { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1.5rem; }
+.page-heading h1 { margin-bottom: 0; }
+.eyebrow { text-transform: uppercase; letter-spacing: .12em; font-size: .72rem; color: #56665c; }
+.wardrobe-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1.4rem; }
+.clothing-card { padding: 0; overflow: hidden; background: white; color: inherit; border: 1px solid #d8ddd6; text-align: left; }
+.clothing-image, .image-placeholder { width: 100%; aspect-ratio: 1; object-fit: contain; display: block; background: #eeeee8; }
+.image-placeholder { display: grid; place-content: center; }
+.card-copy { display: grid; gap: .4rem; padding: 1rem; overflow-wrap: anywhere; }
+.card-copy strong { font-size: 1.1rem; }
+.badge { justify-self: start; border-radius: 4px; background: #eef2ed; padding: .15rem .5rem; font-size: .8rem; }
+.panel { background: white; border: 1px solid #d8ddd6; border-radius: 10px; padding: clamp(1rem, 3vw, 2rem); }
+.panel > h1 { margin-top: 1.2rem; }
+.form-panel { max-width: 740px; margin: auto; }
+label { display: grid; gap: .4rem; }
+input:not([type=checkbox]), select, textarea { width: 100%; min-width: 0; border: 1px solid #8b9a90; border-radius: 5px; padding: .6rem; background: white; color: inherit; }
+textarea { resize: vertical; }
+.form-fields { border: 0; padding: 0; margin: 1.5rem 0 0; display: grid; gap: 1.25rem; min-width: 0; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.choices { display: flex; flex-wrap: wrap; gap: .7rem 1.4rem; border: 1px solid #d8ddd6; border-radius: 5px; padding: .8rem; }
+.choices label { display: flex; align-items: center; gap: .4rem; }
+input[type=checkbox] { width: 1.1rem; height: 1.1rem; accent-color: #294c3e; }
+.actions { display: flex; gap: .7rem; flex-wrap: wrap; margin-top: 1rem; }
+.secondary { background: white; color: #294c3e; }
+.danger { background: #9c3030; border-color: #9c3030; color: white; }
+.error { background: #fff0ec; border-left: 4px solid #9c3030; padding: 1rem; color: #802525; overflow-wrap: anywhere; }
+.notice { background: #e7efe4; padding: .8rem 1rem; border-radius: 5px; }
+.empty-state { text-align: center; border: 1px dashed #a9b5ab; border-radius: 10px; padding: 4rem 1rem; }
+.detail-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 2rem; }
+dl { margin: 0; }
+dl > div { display: grid; grid-template-columns: 8rem minmax(0, 1fr); padding: .6rem 0; border-bottom: 1px solid #e4e8e2; gap: .8rem; }
+dt { font-weight: 600; }
+dd { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.action-panel { margin-top: 1.5rem; border: 1px solid #d8ddd6; padding: 1rem; border-radius: 5px; }
+footer { text-align: center; padding: 1.5rem; font-size: .8rem; }
+@media (max-width: 600px) {
+  .site-header > :last-child { display: none; }
+  main { padding-top: 1.5rem; }
+  .page-heading { align-items: flex-start; flex-direction: column; }
+  .form-row, .detail-layout { grid-template-columns: minmax(0, 1fr); }
+  .wardrobe-grid { grid-template-columns: repeat(auto-fill, minmax(155px, 1fr)); gap: .8rem; }
+  dl > div { grid-template-columns: 7rem minmax(0, 1fr); }
+}

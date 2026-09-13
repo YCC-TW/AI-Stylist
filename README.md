@@ -55,3 +55,30 @@ Basic lifecycle operations are also supported:
 - `DELETE /api/v1/clothing-items/{id}` permanently deletes the item and its associations, returning an empty 204 response. The image is removed only after the database commit.
 
 Missing items return 404. Filesystem cleanup failures after a successful replacement or deletion are logged; the committed operation remains successful. This may leave an orphan file but preserves the authoritative database state.
+
+## React wardrobe interface
+
+The frontend uses React, TypeScript, Vite, ordinary React state, and plain CSS. It provides a responsive wardrobe grid, item details, image-and-metadata creation, metadata editing, image replacement, and confirmed permanent deletion. Search, filtering, profiles, and recommendations are not implemented yet.
+
+Start the backend as described above at `http://localhost:8000`. In a second terminal, from `frontend/` (Node.js 22.12+; Node 24 is used for development):
+
+```powershell
+npm install
+Copy-Item .env.example .env
+npm run dev
+```
+
+Open `http://localhost:5173`. `VITE_API_BASE_URL=http://localhost:8000` in `frontend/.env` controls the backend origin for both requests and images; this is also the default. Restart Vite after changing it. Vite environment values are public browser configuration, not secrets. The dev server uses a fixed port and fails if 5173 is occupied.
+
+Backend CORS permits only `http://localhost:5173` and `http://127.0.0.1:5173`, the wardrobe HTTP methods, and the Content-Type header; credentials are not enabled. This is local-development configuration, not production deployment or authentication.
+
+The UI has simple in-app views, not a routing library: use its Back/Cancel buttons; browser reload returns to the wardrobe. All requests live in `src/api/clothingItems.ts`. Create sends multipart `metadata` JSON and `image`; edit sends only editable metadata as JSON, including complete season/occasion sets and null for cleared optional fields. Image replacement sends only the file, and returned `updated_at` versions image URLs to prevent stale caching. Successful mutations update local UI state from API responses without reloading. The backend remains the validation authority.
+
+Validation from `frontend/`:
+
+```powershell
+npm run build
+npm test
+```
+
+The build includes strict TypeScript checking. Vitest and React Testing Library cover API request/error handling and core user workflows; no separate lint framework is configured. Keep backend validation passing with `pytest -q -W error`, `alembic upgrade head`, `alembic check`, and `python -m compileall app tests` from `backend/`.
