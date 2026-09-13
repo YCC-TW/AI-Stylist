@@ -76,6 +76,17 @@ class ClothingItemUpdate(BaseModel):
         description="When supplied, replaces the complete occasion set.",
     )
 
+    @field_validator(
+        "name", "category", "primary_color", "formality_level", "seasons", "occasions",
+        mode="before",
+    )
+    @classmethod
+    def reject_explicit_null(cls, value: object) -> object:
+        # Defaults for omitted fields are not validated; explicit null is invalid.
+        if value is None:
+            raise ValueError("This field cannot be null when supplied.")
+        return value
+
     @field_validator("name")
     @classmethod
     def strip_optional_required_text(cls, value: str | None) -> str | None:

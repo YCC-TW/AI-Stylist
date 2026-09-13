@@ -44,6 +44,14 @@ The current prototype is deliberately single-user and has no authentication. Dat
 
 The first wardrobe schema uses controlled category, color, season, and occasion vocabularies. Seasons and occasions are normalized association records; an all-season item has all four season records rather than a special database value. Create and update schemas require at least one season and one occasion so items retain the structured context needed by later filtering and recommendation logic.
 
-API schemas separate user-supplied wardrobe metadata from backend-generated image metadata. When a future PATCH request supplies `seasons` or `occasions`, the supplied list will replace the item's complete existing set rather than adding to it.
+API schemas separate user-supplied wardrobe metadata from backend-generated image metadata. When a PATCH request supplies `seasons` or `occasions`, the supplied list replaces the item's complete existing set rather than adding to it.
 
 The first wardrobe API supports creating an item with multipart `metadata` JSON and an `image`, listing items, retrieving one item, and retrieving its image. Images are validated with Pillow and stored under `backend/data/uploads/` with UUID filenames. Accepted formats are JPEG, PNG, and WebP, up to 10 MB.
+
+Basic lifecycle operations are also supported:
+
+- `PATCH /api/v1/clothing-items/{id}` accepts partial JSON metadata and returns 200. Omitted fields remain unchanged; `{}` is a no-op. Explicit null clears `subcategory`, `secondary_color`, or `notes`; required fields cannot be null. Supplied season/occasion lists must be nonempty and unique. Meaningful changes update `updated_at`.
+- `PUT /api/v1/clothing-items/{id}/image` accepts a multipart `image` and returns 200. It saves and commits the new image metadata before removing the old file. Database failure rolls back and removes the new file, preserving the old one.
+- `DELETE /api/v1/clothing-items/{id}` permanently deletes the item and its associations, returning an empty 204 response. The image is removed only after the database commit.
+
+Missing items return 404. Filesystem cleanup failures after a successful replacement or deletion are logged; the committed operation remains successful. This may leave an orphan file but preserves the authoritative database state.

@@ -2,16 +2,23 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile, status
 from fastapi.encoders import jsonable_encoder
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, Response
 from pydantic import ValidationError
 from sqlalchemy.orm import Session
+from sqlalchemy.exc import SQLAlchemyError
 
 from app.db.session import get_db
-from app.schemas.clothing_item import ClothingItemCreate, ClothingItemRead
+from app.schemas.clothing_item import ClothingItemCreate, ClothingItemRead, ClothingItemUpdate
 from app.services.clothing_items import (
     create_clothing_item as create_clothing_item_record,
 )
 from app.services.clothing_items import get_clothing_item, list_clothing_items
+from app.services.clothing_items import (
+    ClothingItemNotFoundError,
+    update_clothing_item,
+    replace_clothing_item_image,
+    delete_clothing_item,
+)
 from app.services.image_storage import (
     ImageStorage,
     ImageStorageError,
@@ -115,3 +122,54 @@ def get_clothing_item_image(
         ) from exc
 
     return FileResponse(image_path, media_type=item.image_mime_type)
+
+
+@router.patch("/{item_id}", response_model=ClothingItemRead)
+def patch_clothing_item(
+    item_id: int, metadata: ClothingItemUpdate, db: Session = Depends(get_db),
+) -> ClothingItemRead:
+    try:
+        item = update_clothing_item(db, item_id, metadata)
+    except ClothingItemNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except SQLAlchemyError as exc:
+        raise HTTPException(status_code=500, detail="Unable to update clothing item.") from exc
+    return ClothingItemRead.model_validate(item)
+
+
+@router.put("/{item_id}/image", response_model=ClothingItemRead)
+def put_clothing_item_image(
+    item_id: int,
+    image: Annotated[UploadFile, File(description="JPEG, PNG, or WebP image")],
+    db: Session = Depends(get_db),
+    image_storage: ImageStorage = Depends(get_image_storage),
+) -> ClothingItemRead:
+    try:
+        item = replace_clothing_item_image(
+            db, item_id, image.file, image.filename, image_storage,
+        )
+    except ClothingItemNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except ImageTooLargeError as exc:
+        raise HTTPException(status_code=413, detail=str(exc)) from exc
+    except (InvalidImageError, UnsupportedImageTypeError) as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except (ImageStorageError, OSError) as exc:
+        raise HTTPException(status_code=500, detail="Unable to store the uploaded image.") from exc
+    except SQLAlchemyError as exc:
+        raise HTTPException(status_code=500, detail="Unable to replace clothing image.") from exc
+    return ClothingItemRead.model_validate(item)
+
+
+@router.delete("/{item_id}", status_code=204, response_class=Response)
+def remove_clothing_item(
+    item_id: int, db: Session = Depends(get_db),
+    image_storage: ImageStorage = Depends(get_image_storage),
+) -> Response:
+    try:
+        delete_clothing_item(db, item_id, image_storage)
+    except ClothingItemNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except SQLAlchemyError as exc:
+        raise HTTPException(status_code=500, detail="Unable to delete clothing item.") from exc
+    return Response(status_code=204)
