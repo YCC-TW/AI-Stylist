@@ -1,6 +1,6 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile, status
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile, status
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import FileResponse, Response
 from pydantic import ValidationError
@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 from sqlalchemy.exc import SQLAlchemyError
 
 from app.db.session import get_db
-from app.schemas.clothing_item import ClothingItemCreate, ClothingItemRead, ClothingItemUpdate
+from app.schemas.clothing_item import ClothingItemCreate, ClothingItemQuery, ClothingItemRead, ClothingItemUpdate
 from app.services.clothing_items import (
     create_clothing_item as create_clothing_item_record,
 )
@@ -75,9 +75,12 @@ def create_clothing_item(
 
 
 @router.get("", response_model=list[ClothingItemRead])
-def get_clothing_items(db: Session = Depends(get_db)) -> list[ClothingItemRead]:
+def get_clothing_items(
+    query: Annotated[ClothingItemQuery, Query()],
+    db: Session = Depends(get_db),
+) -> list[ClothingItemRead]:
     return [
-        ClothingItemRead.model_validate(item) for item in list_clothing_items(db)
+        ClothingItemRead.model_validate(item) for item in list_clothing_items(db, query)
     ]
 
 

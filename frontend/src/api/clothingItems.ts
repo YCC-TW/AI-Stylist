@@ -1,4 +1,4 @@
-import type { ClothingCreateMetadata, ClothingItem, ClothingUpdateMetadata } from '../types/clothing';
+import type { ClothingCreateMetadata, ClothingItem, ClothingQuery, ClothingUpdateMetadata } from '../types/clothing';
 
 const baseUrl = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000').replace(/\/$/, '');
 const collection = '/api/v1/clothing-items';
@@ -26,7 +26,15 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
 }
 
 export const clothingItems = {
-  list: () => request<ClothingItem[]>(collection),
+  list: (query: ClothingQuery = {}) => {
+    const params = new URLSearchParams();
+    for (const [key, value] of Object.entries(query)) {
+      const normalized = typeof value === 'string' ? value.trim() : value;
+      if (normalized !== undefined && normalized !== '') params.set(key, String(normalized));
+    }
+    const suffix = params.size ? `?${params}` : '';
+    return request<ClothingItem[]>(`${collection}${suffix}`);
+  },
   get: (id: number) => request<ClothingItem>(`${collection}/${id}`),
   create: (metadata: ClothingCreateMetadata, image: File) => {
     const body = new FormData();

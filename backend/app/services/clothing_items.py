@@ -1,7 +1,7 @@
 import logging
 from typing import BinaryIO
 
-from sqlalchemy import select
+from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session, selectinload
 
 from app.models.clothing_item import (
@@ -10,7 +10,7 @@ from app.models.clothing_item import (
     ClothingItemSeason,
     utc_now,
 )
-from app.schemas.clothing_item import ClothingItemCreate, ClothingItemUpdate
+from app.schemas.clothing_item import ClothingItemCreate, ClothingItemQuery, ClothingItemUpdate
 from app.services.image_storage import ImageStorage, ImageStorageError
 
 logger = logging.getLogger(__name__)
@@ -60,11 +60,50 @@ def create_clothing_item(
     return item
 
 
-def list_clothing_items(db: Session) -> list[ClothingItem]:
+def list_clothing_items(
+    db: Session, query: ClothingItemQuery | None = None,
+) -> list[ClothingItem]:
+    query = query or ClothingItemQuery()
     statement = select(ClothingItem).options(
         selectinload(ClothingItem.season_associations),
         selectinload(ClothingItem.occasion_associations),
     )
+    if query.q:
+        # Treat SQL LIKE metacharacters as literal text, not user wildcards.
+        statement = statement.where(or_(
+            ClothingItem.name.icontains(query.q, autoescape=True),
+            ClothingItem.subcategory.icontains(query.q, autoescape=True),
+            ClothingItem.notes.icontains(query.q, autoescape=True),
+        ))
+    if query.category is not None:
+        statement = statement.where(ClothingItem.category == query.category)
+    if query.color is not None:
+        statement = statement.where(or_(
+            ClothingItem.primary_color == query.color,
+            ClothingItem.secondary_color == query.color,
+        ))
+    # EXISTS checks preserve one result per item even with many associations.
+    if query.season is not None:
+        statement = statement.where(ClothingItem.season_associations.any(
+            ClothingItemSeason.season == query.season,
+        ))
+    if query.occasion is not None:
+        statement = statement.where(ClothingItem.occasion_associations.any(
+            ClothingItemOccasion.occasion == query.occasion,
+        ))
+    if query.formality_min is not None:
+        statement = statement.where(ClothingItem.formality_level >= query.formality_min)
+    if query.formality_max is not None:
+        statement = statement.where(ClothingItem.formality_level <= query.formality_max)
+    sort_columns = {
+        "name": func.lower(ClothingItem.name),
+        "created_at": ClothingItem.created_at,
+        "updated_at": ClothingItem.updated_at,
+        "formality_level": ClothingItem.formality_level,
+    }
+    column = sort_columns[query.sort_by]
+    order = column.asc() if query.sort_order == "asc" else column.desc()
+    statement = statement.order_by(order, ClothingItem.id.asc())
     return list(db.scalars(statement).all())
 
 

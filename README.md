@@ -58,7 +58,7 @@ Missing items return 404. Filesystem cleanup failures after a successful replace
 
 ## React wardrobe interface
 
-The frontend uses React, TypeScript, Vite, ordinary React state, and plain CSS. It provides a responsive wardrobe grid, item details, image-and-metadata creation, metadata editing, image replacement, and confirmed permanent deletion. Search, filtering, profiles, and recommendations are not implemented yet.
+The frontend uses React, TypeScript, Vite, ordinary React state, and plain CSS. It provides a responsive wardrobe grid, search/filter/sort controls, item details, image-and-metadata creation, metadata editing, image replacement, and confirmed permanent deletion. Profiles and recommendations are not implemented yet.
 
 Start the backend as described above at `http://localhost:8000`. In a second terminal, from `frontend/` (Node.js 22.12+; Node 24 is used for development):
 
@@ -72,7 +72,7 @@ Open `http://localhost:5173`. `VITE_API_BASE_URL=http://localhost:8000` in `fron
 
 Backend CORS permits only `http://localhost:5173` and `http://127.0.0.1:5173`, the wardrobe HTTP methods, and the Content-Type header; credentials are not enabled. This is local-development configuration, not production deployment or authentication.
 
-The UI has simple in-app views, not a routing library: use its Back/Cancel buttons; browser reload returns to the wardrobe. All requests live in `src/api/clothingItems.ts`. Create sends multipart `metadata` JSON and `image`; edit sends only editable metadata as JSON, including complete season/occasion sets and null for cleared optional fields. Image replacement sends only the file, and returned `updated_at` versions image URLs to prevent stale caching. Successful mutations update local UI state from API responses without reloading. The backend remains the validation authority.
+The UI has simple in-app views, not a routing library: use its Back/Cancel buttons; browser reload returns to the wardrobe. All requests live in `src/api/clothingItems.ts`. Create sends multipart `metadata` JSON and `image`; edit sends only editable metadata as JSON, including complete season/occasion sets and null for cleared optional fields. Image replacement sends only the file, and returned `updated_at` versions image URLs to prevent stale caching. Successful mutations update the detail view from API responses and refetch the current query without reloading. The backend remains the validation authority.
 
 Validation from `frontend/`:
 
@@ -82,3 +82,16 @@ npm test
 ```
 
 The build includes strict TypeScript checking. Vitest and React Testing Library cover API request/error handling and core user workflows; no separate lint framework is configured. Keep backend validation passing with `pytest -q -W error`, `alembic upgrade head`, `alembic check`, and `python -m compileall app tests` from `backend/`.
+
+### Wardrobe search, filtering, and sorting
+
+`GET /api/v1/clothing-items` still returns an array of items. Optional query parameters:
+
+- `q`: trimmed, case-insensitive substring search across name, subcategory, and notes. Blank text means no search. `%` and `_` are literal characters, not wildcards. Matching uses SQLite's built-in case handling (ASCII case-insensitive, not full Unicode case folding).
+- `category`, `color`, `season`, `occasion`: one value from each existing controlled vocabulary. Color matches either primary or secondary color. Season and occasion use association-existence checks without duplicate results.
+- `formality_min`, `formality_max`: inclusive bounds from 1 through 5. A reversed range or invalid enum/sort value returns 422.
+- `sort_by`: `name`, `created_at`, `updated_at`, or `formality_level`; `sort_order`: `asc` or `desc`. Name sorting is case-insensitive under SQLite's built-in lower function. The default is `created_at desc`, with ascending ID as the tie-breaker for every sort. The previous query had no explicit ordering; no-parameter requests still return the complete wardrobe with the same response schema.
+
+Different filters combine with AND; searchable fields and the two color fields match with OR within their respective filters. For example, `/api/v1/clothing-items?category=top&color=white&season=summer&occasion=work` requires all four criteria.
+
+In My Wardrobe, choose controls above the grid and click **Apply** (or press Enter in search). **Clear Filters** clears search/filter values and restores newest-first sorting immediately. Active criteria survive add/detail/edit views, but not a browser reload. All mutations refetch the active query, so an edited item can disappear from its previous category and updated-at sorting stays correct. A failed refetch is shown separately from a successful mutation. When a filtered query is empty, one unfiltered request distinguishes an actually empty wardrobe from no matching results; **Show all clothing** clears the filters. No client-side filtering rules, extra dependencies, pagination, or schema migrations were added.

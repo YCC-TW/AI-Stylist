@@ -6,6 +6,18 @@ const fetchMock = vi.fn();
 beforeEach(() => { vi.stubGlobal('fetch', fetchMock); fetchMock.mockReset(); });
 
 describe('HTTP API integration', () => {
+  it('safely encodes all active query parameters without blank filters', async () => {
+    fetchMock.mockImplementation(() => Promise.resolve(Response.json([])));
+    await clothingItems.list({ q: '  shirt & blue+white  ', category: 'top', color: 'blue',
+      season: 'winter', occasion: 'work', formality_min: 2, formality_max: 4,
+      sort_by: 'name', sort_order: 'asc' });
+    const url = new URL(fetchMock.mock.calls[0][0]);
+    expect(Object.fromEntries(url.searchParams)).toEqual({ q: 'shirt & blue+white',
+      category: 'top', color: 'blue', season: 'winter', occasion: 'work',
+      formality_min: '2', formality_max: '4', sort_by: 'name', sort_order: 'asc' });
+    await clothingItems.list({ q: '  ', category: undefined });
+    expect(fetchMock.mock.calls[1][0]).toBe('http://localhost:8000/api/v1/clothing-items');
+  });
   it('lists and retrieves from the existing endpoints', async () => {
     fetchMock.mockResolvedValueOnce(Response.json([shirt])).mockResolvedValueOnce(Response.json(shirt));
     expect(await clothingItems.list()).toEqual([shirt]);

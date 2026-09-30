@@ -82,6 +82,7 @@ async function fillCreateForm() {
 it('constructs metadata and adds the new card after successful creation', async () => {
   vi.mocked(clothingItems.create).mockResolvedValue(shirt);
   await fillCreateForm();
+  vi.mocked(clothingItems.list).mockResolvedValue([shirt]);
   submitFileForm('Save Clothing');
   expect(await screen.findByRole('button', { name: `View ${shirt.name}` })).toBeInTheDocument();
   expect(clothingItems.create).toHaveBeenCalledWith({
@@ -111,6 +112,7 @@ it('edits metadata, clears optional fields, replaces complete sets, and updates 
   await user.selectOptions(screen.getByLabelText('Secondary color'), '');
   for (const season of ['Spring', 'Summer', 'Winter']) await user.click(screen.getByLabelText(season));
   for (const occasion of ['Work', 'Interview', 'Dinner']) await user.click(screen.getByLabelText(occasion));
+  vi.mocked(clothingItems.list).mockResolvedValue([updated]);
   await user.click(screen.getByRole('button', { name: 'Save Clothing' }));
   expect(await screen.findByRole('heading', { name: updated.name })).toBeInTheDocument();
   expect(vi.mocked(clothingItems.update).mock.calls[0][1]).toEqual({ name: updated.name, category: 'top', subcategory: null,
@@ -140,6 +142,7 @@ it('requires confirmation before deleting and removes the card after success', a
   await user.click(screen.getByRole('button', { name: 'Cancel' }));
   expect(clothingItems.remove).not.toHaveBeenCalled();
   await user.click(screen.getByRole('button', { name: 'Delete' }));
+  vi.mocked(clothingItems.list).mockResolvedValue([]);
   await user.click(screen.getByRole('button', { name: 'Confirm Delete' }));
   expect(await screen.findByText('Your wardrobe is empty.')).toBeInTheDocument();
   expect(screen.queryByRole('button', { name: `View ${shirt.name}` })).not.toBeInTheDocument();

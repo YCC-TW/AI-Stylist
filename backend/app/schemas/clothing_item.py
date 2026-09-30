@@ -1,8 +1,33 @@
 from datetime import datetime
+from typing import Literal, Self
 
-from pydantic import BaseModel, ConfigDict, Field, computed_field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, computed_field, field_validator, model_validator
 
 from app.models.enums import ClothingCategory, ClothingColor, Occasion, Season
+
+
+class ClothingItemQuery(BaseModel):
+    q: str | None = None
+    category: ClothingCategory | None = None
+    color: ClothingColor | None = None
+    season: Season | None = None
+    occasion: Occasion | None = None
+    formality_min: int | None = Field(default=None, ge=1, le=5)
+    formality_max: int | None = Field(default=None, ge=1, le=5)
+    sort_by: Literal["name", "created_at", "updated_at", "formality_level"] = "created_at"
+    sort_order: Literal["asc", "desc"] = "desc"
+
+    @field_validator("q")
+    @classmethod
+    def normalize_search(cls, value: str | None) -> str | None:
+        return (value.strip() or None) if value is not None else None
+
+    @model_validator(mode="after")
+    def validate_formality_range(self) -> Self:
+        if (self.formality_min is not None and self.formality_max is not None
+                and self.formality_min > self.formality_max):
+            raise ValueError("formality_min must be less than or equal to formality_max")
+        return self
 
 
 def _ensure_unique(values: list[object] | None) -> list[object] | None:

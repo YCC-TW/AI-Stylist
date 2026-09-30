@@ -18,6 +18,10 @@ main { max-width: 1120px; margin: 0 auto; padding: 2.5rem 1.25rem; min-height: 8
 .page-heading h1 { margin-bottom: 0; }
 .eyebrow { text-transform: uppercase; letter-spacing: .12em; font-size: .72rem; color: #56665c; }
 .wardrobe-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1.4rem; }
+.filter-panel { background: white; padding: 1rem; margin-bottom: 1.5rem; border: 1px solid #d8ddd6; border-radius: 7px; }
+.filter-panel > fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+.filter-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: .8rem; margin-top: .8rem; }
+.filter-panel small { display: block; margin-top: .7rem; }
 .clothing-card { padding: 0; overflow: hidden; background: white; color: inherit; border: 1px solid #d8ddd6; text-align: left; }
 .clothing-image, .image-placeholder { width: 100%; aspect-ratio: 1; object-fit: contain; display: block; background: #eeeee8; }
 .image-placeholder { display: grid; place-content: center; }

@@ -28,6 +28,18 @@ export interface ClothingMetadata {
 export type ClothingCreateMetadata = ClothingMetadata;
 export type ClothingUpdateMetadata = Partial<ClothingMetadata>;
 
+export interface ClothingQuery {
+  q?: string;
+  category?: ClothingCategory;
+  color?: ClothingColor;
+  season?: Season;
+  occasion?: Occasion;
+  formality_min?: FormalityLevel;
+  formality_max?: FormalityLevel;
+  sort_by?: 'name' | 'created_at' | 'updated_at' | 'formality_level';
+  sort_order?: 'asc' | 'desc';
+}
+
 export interface ClothingItem extends ClothingMetadata {
   id: number;
   image_url: string;
