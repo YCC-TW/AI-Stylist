@@ -418,6 +418,10 @@ When working in this repository:
 
 The current prototype is single-user with no authentication or accounts. It has one persistent preference profile (internal singleton ID), managed through GET/PUT `/api/v1/profile` and a React Preferences screen. Preferred/disliked clothing colors and common occasions use normalized controlled-value associations; hair/eye colors and style/design preferences are optional free text. PUT replaces all editable values. These preferences are stored for future recommendations; Task G does not implement recommendation logic or interpret free text.
 
+## Confirmed deterministic recommendation foundation (Task H)
+
+The backend recommendation endpoint uses explicit season, occasion, and formality hard filters over stored wardrobe records, followed by deterministic candidate generation and profile-color-aware additive scoring. Core outfits are top/bottom/footwear or dress/footwear. Scoring and ID-based tie-breaking are documented in README; pure algorithm tests and API tests cover explainability, ownership, and read-only behavior. Results are computed, not persisted, and no schema change or recommendation UI is introduced. LLM interpretation/explanation comes later and must never be the authority for wardrobe ownership or override hard eligibility constraints.
+
 ## Open implementation decisions
 
 The proposal does **not** definitively select the following, so they should remain explicit engineering decisions:

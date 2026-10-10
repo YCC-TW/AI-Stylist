@@ -65,11 +65,43 @@ Run `alembic upgrade head` from `backend/` after updating an existing checkout. 
 - PUT replaces the complete profile. Omitted arrays reset to `[]`; omitted text resets to `null`. Empty arrays and null text are allowed; null arrays are not. Text is trimmed and blanks become null. Hair/eye colors are free text up to 100 characters, not clothing-color enums. Style/design preferences remain uninterpreted optional text.
 - Color/occasion lists reuse wardrobe vocabularies. Duplicate values, invalid values, unknown fields, and colors present in both preferred and disliked sets return 422. Lists are returned in canonical alphabetical order. Meaningful scalar or association changes advance `updated_at`; repeated equivalent saves do not.
 
-Choose **Preferences** beside **My Wardrobe**, select colors/occasions, fill any optional text, and click **Save Preferences**. A missing profile shows a friendly empty form. Color conflicts are flagged before save and also rejected independently by the backend. Saving disables the form/navigation until completion; failures preserve input for retry. Returning to Preferences reloads saved values. Unsaved preference edits are discarded when leaving; wardrobe filters, details, and drafts remain intact. No recommendation or AI interpretation is performed.
+Choose **Preferences** beside **My Wardrobe**, select colors/occasions, fill any optional text, and click **Save Preferences**. A missing profile shows a friendly empty form. Color conflicts are flagged before save and also rejected independently by the backend. Saving disables the form/navigation until completion; failures preserve input for retry. Returning to Preferences reloads saved values. Unsaved preference edits are discarded when leaving; wardrobe filters, details, and drafts remain intact. The Preferences screen stores these values; it does not request recommendations or interpret text.
+
+## Deterministic outfit recommendations (Task H)
+
+`POST /api/v1/recommendations` computes ranked outfits from the current wardrobe. Use Swagger at `/docs` or send JSON:
+
+```json
+{"occasion": "interview", "season": "fall", "formality_min": 3, "formality_max": 4, "limit": 3}
+```
+
+Occasion and season use the existing enums and are required, as are both formality bounds. Bounds must be JSON integers from 1–5 with minimum <= maximum; limit is an integer from 1–10 (default 3). Booleans, numeric strings, floats, unknown fields, and invalid values return 422.
+
+- **Hard filters:** each item must contain the requested season AND occasion, and fall inside the inclusive formality range. Existing SQL wardrobe filters are reused. Missing pieces never cause these filters to be relaxed.
+- **Core outfits:** exactly top + bottom + footwear (`separates`), or dress + footwear (`dress`). No outerwear/accessories, repeated records, invented items, or shopping suggestions.
+- **Profile:** only saved preferred/disliked colors affect scoring. Either primary or secondary color can match, at most once per item per bonus/penalty. Missing profiles are allowed; all other profile fields (including common occasions and free text) have no effect.
+
+For target formality `t = (formality_min + formality_max) / 2`, each candidate receives:
+
+| Component | Exact calculation |
+| --- | --- |
+| `formality_fit` | Sum of `max(0, 2 - abs(item.formality_level - t))` over its items |
+| `preferred_colors` | +2 per item matching any preferred primary/secondary color |
+| `disliked_colors` | -3 per item matching any disliked primary/secondary color |
+| `color_harmony` | +1 per unordered item pair when primary colors match OR either is black, white, gray, beige, brown, or navy; otherwise 0 |
+| `total` / `score` | Sum of the four components above |
+
+An item may earn both a bonus and penalty for different colors. Disliked colors are not exclusions; negative-scoring outfits can still be returned. Harmony uses primary colors only, with three pairs for separates and one for dresses. These are raw additive scores, not normalized by outfit size, so the specified formula can favor three-item outfits.
+
+Rank by score descending, then separates before dress on ties, then ascending category-ordered ID tuples: `(top_id, bottom_id, footwear_id)` or `(dress_id, footwear_id)`. All candidates are evaluated, retaining only the top limit in memory; there is no hidden cutoff. Candidate evaluation grows with `tops * bottoms * footwear + dresses * footwear`, appropriate for this local prototype rather than large catalogs.
+
+The response contains `recommendations`, `eligible_item_count`, `candidate_count`, and `profile_applied`. Each recommendation has `outfit_type`, full `ClothingItemRead` items (including image URLs), `score`, and `score_breakdown` with all four components plus `total`. Eligible count includes all items passing hard filters, even non-core categories; candidate count is the number of complete core combinations before limiting. Profile applied means a saved profile exists, even if its color lists are empty.
+
+No complete outfit returns **200** with `recommendations: []` and the appropriate counts—not 404. Generation is read-only: no records, timestamps, associations, or image files change, and no profile is created. Task H adds no database migration or recommendation history. There is no recommendation UI, LLM/AI API, natural-language parsing, weather integration, or AI-generated explanation yet; the numeric breakdown supplies the explanation.
 
 ## React wardrobe interface
 
-The frontend uses React, TypeScript, Vite, ordinary React state, and plain CSS. It provides a responsive wardrobe grid, search/filter/sort controls, item details, image-and-metadata creation, metadata editing, image replacement, confirmed permanent deletion, and a persistent Preferences screen. Recommendations are not implemented yet.
+The frontend uses React, TypeScript, Vite, ordinary React state, and plain CSS. It provides a responsive wardrobe grid, search/filter/sort controls, item details, image-and-metadata creation, metadata editing, image replacement, confirmed permanent deletion, and a persistent Preferences screen. Recommendations are available through the backend API only; there is no React recommendation screen yet.
 
 Start the backend as described above at `http://localhost:8000`. In a second terminal, from `frontend/` (Node.js 22.12+; Node 24 is used for development):
 
