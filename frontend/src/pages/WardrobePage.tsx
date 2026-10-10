@@ -71,7 +71,6 @@ export function WardrobePage() {
   }
 
   return <>
-    <header className="site-header"><span className="brand">AI Stylist</span><span>Your personal wardrobe</span></header>
     <main ref={main}>
       {notice && <p role="status" className="notice">{notice}</p>}
       {error && <div className="error" role="alert">{error} <button className="secondary" onClick={refresh}>Retry</button></div>}
@@ -99,6 +98,5 @@ export function WardrobePage() {
           refresh();
         }} />}
     </main>
-    <footer>AI Stylist · Single-user local prototype</footer>
   </>;
 }

@@ -14,7 +14,16 @@ from app.models.enums import (
     Season,
 )
 
+from app.models.user_profile import (
+    UserProfile, UserProfileCommonOccasion,
+    UserProfileDislikedColor, UserProfilePreferredColor,
+)
+
 __all__ = [
+    "UserProfile",
+    "UserProfileCommonOccasion",
+    "UserProfileDislikedColor",
+    "UserProfilePreferredColor",
     "FORMALITY_DESCRIPTIONS",
     "FORMALITY_LABELS",
     "ClothingCategory",
@@ -25,4 +34,3 @@ __all__ = [
     "Occasion",
     "Season",
 ]
-

@@ -56,9 +56,20 @@ Basic lifecycle operations are also supported:
 
 Missing items return 404. Filesystem cleanup failures after a successful replacement or deletion are logged; the committed operation remains successful. This may leave an orphan file but preserves the authoritative database state.
 
+## Single-user preference profile
+
+Run `alembic upgrade head` from `backend/` after updating an existing checkout. Migration `b28413d91c72` adds `user_profiles` and the normalized `user_profile_preferred_colors`, `user_profile_disliked_colors`, and `user_profile_common_occasions` tables without changing wardrobe data. A database constraint permits only internal profile ID 1; association composite keys prevent duplicates and foreign keys cascade on profile deletion. There are no accounts, authentication, sessions, or user IDs in frontend URLs.
+
+- `GET /api/v1/profile`: 200 with the saved profile, or 404 if none exists (GET never creates one).
+- `PUT /api/v1/profile`: JSON upsert, returning 200 on creation or replacement. Editable fields are `preferred_colors`, `disliked_colors`, `common_occasions`, `hair_color`, `eye_color`, `style_preferences`, and `design_preferences`. Responses add UTC `created_at` and `updated_at`, not the internal ID.
+- PUT replaces the complete profile. Omitted arrays reset to `[]`; omitted text resets to `null`. Empty arrays and null text are allowed; null arrays are not. Text is trimmed and blanks become null. Hair/eye colors are free text up to 100 characters, not clothing-color enums. Style/design preferences remain uninterpreted optional text.
+- Color/occasion lists reuse wardrobe vocabularies. Duplicate values, invalid values, unknown fields, and colors present in both preferred and disliked sets return 422. Lists are returned in canonical alphabetical order. Meaningful scalar or association changes advance `updated_at`; repeated equivalent saves do not.
+
+Choose **Preferences** beside **My Wardrobe**, select colors/occasions, fill any optional text, and click **Save Preferences**. A missing profile shows a friendly empty form. Color conflicts are flagged before save and also rejected independently by the backend. Saving disables the form/navigation until completion; failures preserve input for retry. Returning to Preferences reloads saved values. Unsaved preference edits are discarded when leaving; wardrobe filters, details, and drafts remain intact. No recommendation or AI interpretation is performed.
+
 ## React wardrobe interface
 
-The frontend uses React, TypeScript, Vite, ordinary React state, and plain CSS. It provides a responsive wardrobe grid, search/filter/sort controls, item details, image-and-metadata creation, metadata editing, image replacement, and confirmed permanent deletion. Profiles and recommendations are not implemented yet.
+The frontend uses React, TypeScript, Vite, ordinary React state, and plain CSS. It provides a responsive wardrobe grid, search/filter/sort controls, item details, image-and-metadata creation, metadata editing, image replacement, confirmed permanent deletion, and a persistent Preferences screen. Recommendations are not implemented yet.
 
 Start the backend as described above at `http://localhost:8000`. In a second terminal, from `frontend/` (Node.js 22.12+; Node 24 is used for development):
 
@@ -72,7 +83,7 @@ Open `http://localhost:5173`. `VITE_API_BASE_URL=http://localhost:8000` in `fron
 
 Backend CORS permits only `http://localhost:5173` and `http://127.0.0.1:5173`, the wardrobe HTTP methods, and the Content-Type header; credentials are not enabled. This is local-development configuration, not production deployment or authentication.
 
-The UI has simple in-app views, not a routing library: use its Back/Cancel buttons; browser reload returns to the wardrobe. All requests live in `src/api/clothingItems.ts`. Create sends multipart `metadata` JSON and `image`; edit sends only editable metadata as JSON, including complete season/occasion sets and null for cleared optional fields. Image replacement sends only the file, and returned `updated_at` versions image URLs to prevent stale caching. Successful mutations update the detail view from API responses and refetch the current query without reloading. The backend remains the validation authority.
+The UI has simple in-app views, not a routing library: use its navigation and Back/Cancel buttons; browser reload returns to the wardrobe. Requests live in `src/api/`, with a shared HTTP/error helper. Create sends multipart `metadata` JSON and `image`; edit sends only editable metadata as JSON, including complete season/occasion sets and null for cleared optional fields. Image replacement sends only the file, and returned `updated_at` versions image URLs to prevent stale caching. Successful mutations update the detail view from API responses and refetch the current query without reloading. The backend remains the validation authority.
 
 Validation from `frontend/`:
 

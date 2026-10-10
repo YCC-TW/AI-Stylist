@@ -414,6 +414,10 @@ When working in this repository:
 9. Document architectural or technology decisions that go beyond what the proposal specifies.
 10. Keep this file updated when the project's confirmed scope or architecture changes.
 
+## Confirmed prototype profile architecture
+
+The current prototype is single-user with no authentication or accounts. It has one persistent preference profile (internal singleton ID), managed through GET/PUT `/api/v1/profile` and a React Preferences screen. Preferred/disliked clothing colors and common occasions use normalized controlled-value associations; hair/eye colors and style/design preferences are optional free text. PUT replaces all editable values. These preferences are stored for future recommendations; Task G does not implement recommendation logic or interpret free text.
+
 ## Open implementation decisions
 
 The proposal does **not** definitively select the following, so they should remain explicit engineering decisions:
