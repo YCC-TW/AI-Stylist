@@ -12,6 +12,14 @@ from app.main import create_app
 from app.services.image_storage import ImageStorage, get_image_storage
 
 
+@pytest.fixture(autouse=True)
+def forbid_live_openai(monkeypatch):
+    """Paid network calls require an explicit smoke test, never normal pytest."""
+    def forbidden(*args, **kwargs):
+        raise AssertionError("Mock the OpenAI client boundary in automated tests.")
+    monkeypatch.setattr("app.services.ai_interpreter.OpenAI", forbidden)
+
+
 @pytest.fixture
 def db_engine(tmp_path: Path) -> Generator[Engine, None, None]:
     database_url = f"sqlite:///{(tmp_path / 'test.db').as_posix()}"

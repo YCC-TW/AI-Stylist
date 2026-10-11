@@ -422,6 +422,14 @@ The current prototype is single-user with no authentication or accounts. It has 
 
 The backend recommendation endpoint uses explicit season, occasion, and formality hard filters over stored wardrobe records, followed by deterministic candidate generation and profile-color-aware additive scoring. Core outfits are top/bottom/footwear or dress/footwear. Scoring and ID-based tie-breaking are documented in README; pure algorithm tests and API tests cover explainability, ownership, and read-only behavior. Results are computed, not persisted, and no schema change or recommendation UI is introduced. LLM interpretation/explanation comes later and must never be the authority for wardrobe ownership or override hard eligibility constraints.
 
+## Confirmed hybrid interpretation architecture (Task J)
+
+The React Recommendations screen retains Task I's manual structured form and adds a separate optional natural-language form. The user selects season and result count explicitly. FastAPI's new POST `/api/v1/ai/recommendations` sends only the request text, controlled occasion/formality guidance, and the output schema to the official OpenAI Responses API. Structured Outputs and Pydantic constrain the interpretation to occasion, ordered 1–5 formality bounds, and a short context summary. Model configuration is backend-only, defaulting to `gpt-6-luna` with an environment override; the API key is optional and secret.
+
+The confirmed sequence is: text → AI interpretation → validated context plus user-selected season/count → unchanged Task H `recommend_outfits` service → ranked owned-wardrobe items and deterministic score breakdown. OpenAI never receives stored wardrobe records/images/paths or profile data, and cannot construct candidates, override hard filters, score, or rank. The browser uses the same result-card component in both modes. Profile-color scoring remains local.
+
+Every AI request is stateless with provider response storage disabled; no prompts, interpretations, conversations, usage records, or recommendation history are stored by the application. Provider data-retention policies still apply to submitted text. Missing keys and upstream/invalid-output failures affect only the AI endpoint and return safe unavailability guidance; manual recommendations remain independently usable. Task J adds no migration, weather/location inference, AI outfit explanation, or second provider call.
+
 ## Open implementation decisions
 
 The proposal does **not** definitively select the following, so they should remain explicit engineering decisions:
@@ -433,7 +441,7 @@ The proposal does **not** definitively select the following, so they should rema
 - authentication/user-account strategy;
 - image-storage strategy;
 - weather-data source;
-- LLM provider/model;
+- future LLM model changes (Task J selects OpenAI Responses with a configurable model);
 - computer-vision model;
 - deployment platform;
 - exact recommendation scoring algorithm;

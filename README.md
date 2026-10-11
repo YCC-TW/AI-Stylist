@@ -97,7 +97,7 @@ Rank by score descending, then separates before dress on ties, then ascending ca
 
 The response contains `recommendations`, `eligible_item_count`, `candidate_count`, and `profile_applied`. Each recommendation has `outfit_type`, full `ClothingItemRead` items (including image URLs), `score`, and `score_breakdown` with all four components plus `total`. Eligible count includes all items passing hard filters, even non-core categories; candidate count is the number of complete core combinations before limiting. Profile applied means a saved profile exists, even if its color lists are empty.
 
-No complete outfit returns **200** with `recommendations: []` and the appropriate counts—not 404. Generation is read-only: no records, timestamps, associations, or image files change, and no profile is created. Task H adds no database migration or recommendation history. There is no LLM/AI API, natural-language parsing, weather integration, or AI-generated explanation; the numeric breakdown supplies the explanation.
+No complete outfit returns **200** with `recommendations: []` and the appropriate counts—not 404. Generation is read-only: no records, timestamps, associations, or image files change, and no profile is created. Task H adds no database migration or recommendation history. Task H itself never calls an LLM; its numeric breakdown supplies the outfit explanation. Task J adds optional interpretation before this unchanged engine.
 
 ## React wardrobe interface
 
@@ -135,6 +135,34 @@ Each action sends a fresh `POST /api/v1/recommendations`. Ranked cards preserve 
 A small request summary shows the submitted context, eligible-item/candidate counts, and whether a saved profile was available. Missing profiles are informational, not errors. Empty results show “No complete outfit matches the selected occasion, season, and formality” with a suggestion to adjust context; the UI never relaxes filters or generates substitute outfits.
 
 Changing inputs clears displayed results. Leaving Recommendations clears its inputs/results and cancels or ignores pending responses, so returning after wardrobe/profile changes requires a fresh generation. Nothing is persisted across browser sessions. Existing wardrobe filters/details/drafts and the Preferences save/reload behavior are unchanged. Task I changes only the frontend and documentation, with no new dependency or migration.
+
+### Natural-language interpretation (Task J)
+
+Recommendations now has two independent sections: **Describe with AI** and **Choose criteria manually**. In the AI section, describe the occasion/tone in up to 1000 characters, explicitly choose a season, select 1–10 results (default 3), and click **Interpret & Recommend**. No weather or location is detected. The interpretation (occasion, formality range, and a short summary) appears above the same ranked wardrobe cards and deterministic score breakdown used by manual mode. An interpretation can succeed with zero complete outfits; it remains visible with the no-result message, without relaxing filters.
+
+`POST /api/v1/ai/recommendations` accepts:
+
+```json
+{"prompt": "I have a software engineering interview. Professional but not too formal.", "season": "fall", "limit": 3}
+```
+
+The prompt is trimmed and must contain 1–1000 characters. Season is required; limit uses strict integer semantics. Unknown fields are rejected. The response contains `interpretation` (occasion, formality_min, formality_max, summary), `context` (the existing RecommendationRequest), and `result` (the existing RecommendationResponse). The official OpenAI Python SDK uses Responses `responses.parse(text_format=AIRequestInterpretation)` with Structured Outputs, followed by Pydantic validation, including ordered integer bounds from 1–5 and a nonblank summary of at most 300 characters.
+
+Only the request text, allowed occasion values/mapping instructions, formality definitions, and output schema are supplied as model context. Season/count stay local. **No stored wardrobe items, names, IDs, photos, paths, or profile fields are sent to OpenAI.** Avoid typing sensitive information into the description itself. OpenAI cannot select clothes or change eligibility, scoring, ranking, or local color preferences: the validated interpretation plus the user's season/count goes to the existing Task H service. No second AI call explains outfits.
+
+#### Optional backend configuration
+
+From `backend/`, install the updated dependencies with `python -m pip install -e ".[dev]"`. SDK range: `openai>=3.28,<4` (validated with 3.28.0). Copy `.env.example` to `.env` only if you do not already have one; otherwise add these settings to the existing file without overwriting it:
+
+- `AI_STYLIST_OPENAI_API_KEY`: your private API key, set only in the ignored backend `.env` or backend process environment. Leave empty to disable AI. Never put it in React, a `VITE_*` setting, screenshots, or Git.
+- `AI_STYLIST_OPENAI_MODEL`: defaults to `gpt-6-luna`; override with a model available to your API project that supports Responses Structured Outputs.
+- `AI_STYLIST_OPENAI_TIMEOUT_SECONDS`: defaults to 30, allowed range 1–60 seconds. The client has automatic retries disabled and a 2048 output-token cap.
+
+Restart the backend after changing configuration. The client is created lazily per AI request and closed afterwards. No key is required to start the application or use wardrobe, Preferences, health, or manual recommendations. Missing credentials, provider/network/timeout failures, refusals, incomplete responses, and invalid interpretation output produce a sanitized 503 with manual-form guidance; invalid user input returns 422. Provider errors, credentials, and request text are not included in application error logs. Do not enable verbose SDK/HTTP logging with private requests.
+
+Each AI action is fresh and stateless with Responses `store=False`; the application saves no prompts, interpretations, history, or usage records. This is not a guarantee of zero provider retention; OpenAI's applicable data controls still apply. AI/manual inputs and results remain separate, and manual mode stays usable during an AI request or failure. Changing AI inputs clears its stale output; leaving Recommendations aborts the browser request and ignores late responses. Browser cancellation may not stop work already underway on the backend/provider.
+
+Tests fake the SDK boundary (including real SDK parsing over a mock HTTP transport); normal pytest explicitly blocks unmocked OpenAI client construction. Live paid smoke testing is separate and optional when a local key is configured. No database model or migration changes are needed.
 
 ### Wardrobe search, filtering, and sorting
 

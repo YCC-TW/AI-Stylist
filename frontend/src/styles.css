@@ -57,6 +57,9 @@ footer { text-align: center; padding: 1.5rem; font-size: .8rem; }
 .recommendation-summary h3 { font-size: 1rem; margin-bottom: .4rem; }
 .recommendation-summary p { margin: .3rem 0; }
 .recommendation-list { display: grid; gap: 1.5rem; }
+.ai-recommendations { margin-bottom: 2.5rem; padding-bottom: 2rem; border-bottom: 1px solid #a9b5ab; }
+.ai-interpretation { margin-bottom: 1.5rem; }
+.ai-interpretation h3 { margin-top: 0; }
 .recommendation-card { min-width: 0; }
 .recommendation-card .page-heading { margin-bottom: 1rem; }
 .recommendation-card h3, .outfit-score { margin: 0; }

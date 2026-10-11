@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { errorMessage } from '../api/client';
 import { recommendationsApi } from '../api/recommendations';
-import { RecommendationCard } from '../components/RecommendationCard';
+import { AIRecommendationPanel } from '../components/AIRecommendationPanel';
+import { RecommendationResults } from '../components/RecommendationResults';
 import { formalityLabels, label, occasions, seasons, type FormalityLevel } from '../types/clothing';
 import type { RecommendationRequest, RecommendationResponse } from '../types/recommendation';
 
@@ -75,6 +76,9 @@ export function RecommendationsPage() {
   return <main>
     <h1 tabIndex={-1} ref={heading}>Recommendations</h1>
     <p>Find complete outfits using only clothes in your wardrobe. Choose a context to get started.</p>
+    <AIRecommendationPanel />
+    <section aria-label="Manual recommendations">
+    <h2>Choose criteria manually</h2>
     <form className="filter-panel" aria-label="Recommendation context" aria-busy={busy}
       noValidate onSubmit={generate} onChange={() => { setError(''); setResult(null); }}>
       <fieldset disabled={busy}>
@@ -101,20 +105,7 @@ export function RecommendationsPage() {
     {error && <p role="alert" className="error">{error}</p>}
     {busy && <p role="status">Generating recommendations…</p>}
     {!result && !busy && !error && <p>Choose your context, then generate recommendations. Each request uses the current wardrobe and saved preferences.</p>}
-    {result && <section aria-labelledby="recommendation-results-heading">
-      <h2 id="recommendation-results-heading">Ranked outfits</h2>
-      <p role="status">{result.response.recommendations.length} recommendation{result.response.recommendations.length === 1 ? '' : 's'} returned.</p>
-      <div className="recommendation-summary">
-        <h3>Request summary</h3>
-        <p>{label(result.context.occasion)} · {label(result.context.season)} · Formality {result.context.formality_min}–{result.context.formality_max} · Up to {result.context.limit} outfits</p>
-        <p>Eligible items: {result.response.eligible_item_count} · Candidate outfits: {result.response.candidate_count}</p>
-        <p>{result.response.profile_applied ? 'Saved profile available for color scoring.' : 'No saved color preferences were applied.'}</p>
-      </div>
-      {result.response.recommendations.length === 0
-        ? <div className="empty-state"><h3>No complete outfit matches the selected occasion, season, and formality.</h3>
-          <p>Try adjusting the formality range or selecting a different context.</p></div>
-        : <div className="recommendation-list">{result.response.recommendations.map((outfit, index) =>
-          <RecommendationCard key={`${outfit.outfit_type}-${outfit.items.map(item => item.id).join('-')}`} outfit={outfit} rank={index + 1} />)}</div>}
-    </section>}
+    {result && <RecommendationResults context={result.context} response={result.response} />}
+    </section>
   </main>;
 }
