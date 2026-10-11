@@ -65,7 +65,7 @@ export function PreferencesPage({ onBusyChange }: { onBusyChange: (busy: boolean
   return <main>
     <section className="panel form-panel">
       <h1 tabIndex={-1} ref={heading}>Preferences</h1>
-      <p>Tell us what you like. All fields are optional; recommendations are not available yet.</p>
+      <p>Tell us what you like. All fields are optional. Saved color preferences help rank outfits in Recommendations.</p>
       {loading ? <p role="status">Loading preferences…</p> : loadError
         ? <div role="alert" className="error">{loadError} <button className="secondary" onClick={() => setRetry(value => value + 1)}>Retry</button></div>
         : <>

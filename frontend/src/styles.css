@@ -53,7 +53,24 @@ dt { font-weight: 600; }
 dd { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 .action-panel { margin-top: 1.5rem; border: 1px solid #d8ddd6; padding: 1rem; border-radius: 5px; }
 footer { text-align: center; padding: 1.5rem; font-size: .8rem; }
+.recommendation-summary { color: #56665c; font-size: .9rem; margin-bottom: 1.5rem; }
+.recommendation-summary h3 { font-size: 1rem; margin-bottom: .4rem; }
+.recommendation-summary p { margin: .3rem 0; }
+.recommendation-list { display: grid; gap: 1.5rem; }
+.recommendation-card { min-width: 0; }
+.recommendation-card .page-heading { margin-bottom: 1rem; }
+.recommendation-card h3, .outfit-score { margin: 0; }
+.recommendation-card h3 { font-size: 1.25rem; }
+.outfit-items { list-style: none; padding: 0; margin: 0; display: grid; gap: 1rem; }
+.outfit-items-separates { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.outfit-items-dress { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.outfit-item { min-width: 0; border: 1px solid #d8ddd6; border-radius: 7px; overflow: hidden; }
+.outfit-item h4 { margin: 0; font-size: 1.05rem; }
+.score-breakdown { max-width: 420px; }
+.score-breakdown > div { grid-template-columns: minmax(0, 1fr) auto; }
+.score-breakdown > div:last-child { font-weight: 700; }
 @media (max-width: 600px) {
+  .outfit-items { grid-template-columns: minmax(0, 1fr); }
   .site-header > :last-child { display: none; }
   main { padding-top: 1.5rem; }
   .page-heading { align-items: flex-start; flex-direction: column; }

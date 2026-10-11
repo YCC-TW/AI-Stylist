@@ -97,11 +97,11 @@ Rank by score descending, then separates before dress on ties, then ascending ca
 
 The response contains `recommendations`, `eligible_item_count`, `candidate_count`, and `profile_applied`. Each recommendation has `outfit_type`, full `ClothingItemRead` items (including image URLs), `score`, and `score_breakdown` with all four components plus `total`. Eligible count includes all items passing hard filters, even non-core categories; candidate count is the number of complete core combinations before limiting. Profile applied means a saved profile exists, even if its color lists are empty.
 
-No complete outfit returns **200** with `recommendations: []` and the appropriate counts—not 404. Generation is read-only: no records, timestamps, associations, or image files change, and no profile is created. Task H adds no database migration or recommendation history. There is no recommendation UI, LLM/AI API, natural-language parsing, weather integration, or AI-generated explanation yet; the numeric breakdown supplies the explanation.
+No complete outfit returns **200** with `recommendations: []` and the appropriate counts—not 404. Generation is read-only: no records, timestamps, associations, or image files change, and no profile is created. Task H adds no database migration or recommendation history. There is no LLM/AI API, natural-language parsing, weather integration, or AI-generated explanation; the numeric breakdown supplies the explanation.
 
 ## React wardrobe interface
 
-The frontend uses React, TypeScript, Vite, ordinary React state, and plain CSS. It provides a responsive wardrobe grid, search/filter/sort controls, item details, image-and-metadata creation, metadata editing, image replacement, confirmed permanent deletion, and a persistent Preferences screen. Recommendations are available through the backend API only; there is no React recommendation screen yet.
+The frontend uses React, TypeScript, Vite, ordinary React state, and plain CSS. It provides a responsive wardrobe grid, search/filter/sort controls, item details, image-and-metadata creation, metadata editing, image replacement, confirmed permanent deletion, persistent Preferences, and a Recommendations screen.
 
 Start the backend as described above at `http://localhost:8000`. In a second terminal, from `frontend/` (Node.js 22.12+; Node 24 is used for development):
 
@@ -125,6 +125,16 @@ npm test
 ```
 
 The build includes strict TypeScript checking. Vitest and React Testing Library cover API request/error handling and core user workflows; no separate lint framework is configured. Keep backend validation passing with `pytest -q -W error`, `alembic upgrade head`, `alembic check`, and `python -m compileall app tests` from `backend/`.
+
+### Recommendations interface (Task I)
+
+Choose **Recommendations** beside **My Wardrobe** and **Preferences**. Select an occasion and season, minimum/maximum formality (1–5, using the existing labels), and a recommendation count (1–10, default 3), then click **Generate Recommendations**. The form starts with the full 1–5 formality range and requires explicit occasion/season choices. Missing context, reversed bounds, and invalid counts are reported before submission. Inputs and Generate are disabled while a request is pending; backend validation and connection errors remain visible for retry.
+
+Each action sends a fresh `POST /api/v1/recommendations`. Ranked cards preserve backend order and show separates (top, bottom, footwear) or dress (dress, footwear), clothing images/names/categories/primary colors/formality, and the returned score. The breakdown displays formality fit, preferred colors, disliked colors, color harmony, and total without recalculating anything in React. Images reuse the wardrobe's versioned URLs and unavailable-image fallback. Cards adapt to a single column on small screens.
+
+A small request summary shows the submitted context, eligible-item/candidate counts, and whether a saved profile was available. Missing profiles are informational, not errors. Empty results show “No complete outfit matches the selected occasion, season, and formality” with a suggestion to adjust context; the UI never relaxes filters or generates substitute outfits.
+
+Changing inputs clears displayed results. Leaving Recommendations clears its inputs/results and cancels or ignores pending responses, so returning after wardrobe/profile changes requires a fresh generation. Nothing is persisted across browser sessions. Existing wardrobe filters/details/drafts and the Preferences save/reload behavior are unchanged. Task I changes only the frontend and documentation, with no new dependency or migration.
 
 ### Wardrobe search, filtering, and sorting
 
