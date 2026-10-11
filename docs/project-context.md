@@ -430,6 +430,18 @@ The confirmed sequence is: text → AI interpretation → validated context plus
 
 Every AI request is stateless with provider response storage disabled; no prompts, interpretations, conversations, usage records, or recommendation history are stored by the application. Provider data-retention policies still apply to submitted text. Missing keys and upstream/invalid-output failures affect only the AI endpoint and return safe unavailability guidance; manual recommendations remain independently usable. Task J adds no migration, weather/location inference, AI outfit explanation, or second provider call.
 
+## Confirmed evaluation and demonstration framework (Task K)
+
+Task K adds a controlled, versioned JSON evaluation suite over the unchanged pure
+Task H engine, with independent output-validity checks and preference-ranking
+comparisons. Synthetic demo data and original local placeholder images are
+isolated in `backend/data/demo/`, with exact path restrictions and explicit
+reset consent. Database state remains authoritative before demo image cleanup.
+Task H/Task J production behavior, schema, and dependencies remain unchanged.
+Live LLM interpretation accuracy is reported separately from deterministic
+correctness; the interpretation specification has not been run against a live
+API. Confirmed methodology and baseline evidence are in `docs/evaluation.md`.
+
 ## Open implementation decisions
 
 The proposal does **not** definitively select the following, so they should remain explicit engineering decisions:

@@ -1,0 +1,785 @@
+{
+  "version": "1.0",
+  "item_defaults": {
+    "subcategory": null,
+    "notes": "Synthetic evaluation/demo item; not a real user's wardrobe.",
+    "image_original_name": "placeholder.png",
+    "image_mime_type": "image/png",
+    "image_size_bytes": 1,
+    "created_at": "2026-01-01T00:00:00Z",
+    "updated_at": "2026-01-01T00:00:00Z"
+  },
+  "items": [
+    {
+      "slug": "white_oxford",
+      "id": 2,
+      "name": "White Oxford Shirt",
+      "category": "top",
+      "primary_color": "white",
+      "secondary_color": null,
+      "formality_level": 4,
+      "seasons": [
+        "spring",
+        "summer",
+        "fall",
+        "winter"
+      ],
+      "occasions": [
+        "work",
+        "interview",
+        "dinner",
+        "date",
+        "formal_event"
+      ]
+    },
+    {
+      "slug": "light_blue_shirt",
+      "id": 1,
+      "name": "Light Blue Dress Shirt",
+      "category": "top",
+      "primary_color": "blue",
+      "secondary_color": null,
+      "formality_level": 4,
+      "seasons": [
+        "spring",
+        "summer",
+        "fall",
+        "winter"
+      ],
+      "occasions": [
+        "work",
+        "interview",
+        "dinner",
+        "date",
+        "formal_event"
+      ]
+    },
+    {
+      "slug": "black_tshirt",
+      "id": 3,
+      "name": "Black T-Shirt",
+      "category": "top",
+      "primary_color": "black",
+      "secondary_color": null,
+      "formality_level": 2,
+      "seasons": [
+        "spring",
+        "summer",
+        "fall",
+        "winter"
+      ],
+      "occasions": [
+        "casual",
+        "school",
+        "date"
+      ]
+    },
+    {
+      "slug": "gray_sweater",
+      "id": 4,
+      "name": "Gray Sweater",
+      "category": "top",
+      "primary_color": "gray",
+      "secondary_color": null,
+      "formality_level": 3,
+      "seasons": [
+        "spring",
+        "fall",
+        "winter"
+      ],
+      "occasions": [
+        "casual",
+        "school",
+        "work",
+        "date",
+        "dinner"
+      ]
+    },
+    {
+      "slug": "athletic_tshirt",
+      "id": 5,
+      "name": "Athletic T-Shirt",
+      "category": "top",
+      "primary_color": "green",
+      "secondary_color": null,
+      "formality_level": 1,
+      "seasons": [
+        "spring",
+        "summer",
+        "fall"
+      ],
+      "occasions": [
+        "exercise"
+      ]
+    },
+    {
+      "slug": "navy_chinos",
+      "id": 6,
+      "name": "Navy Chinos",
+      "category": "bottom",
+      "primary_color": "navy",
+      "secondary_color": null,
+      "formality_level": 3,
+      "seasons": [
+        "spring",
+        "summer",
+        "fall",
+        "winter"
+      ],
+      "occasions": [
+        "casual",
+        "school",
+        "work",
+        "interview",
+        "dinner",
+        "date"
+      ]
+    },
+    {
+      "slug": "black_dress_pants",
+      "id": 7,
+      "name": "Black Dress Pants",
+      "category": "bottom",
+      "primary_color": "black",
+      "secondary_color": null,
+      "formality_level": 4,
+      "seasons": [
+        "spring",
+        "summer",
+        "fall",
+        "winter"
+      ],
+      "occasions": [
+        "work",
+        "interview",
+        "dinner",
+        "date",
+        "formal_event"
+      ]
+    },
+    {
+      "slug": "blue_jeans",
+      "id": 8,
+      "name": "Blue Jeans",
+      "category": "bottom",
+      "primary_color": "blue",
+      "secondary_color": null,
+      "formality_level": 2,
+      "seasons": [
+        "spring",
+        "summer",
+        "fall",
+        "winter"
+      ],
+      "occasions": [
+        "casual",
+        "school",
+        "dinner",
+        "date"
+      ]
+    },
+    {
+      "slug": "athletic_shorts",
+      "id": 9,
+      "name": "Athletic Shorts",
+      "category": "bottom",
+      "primary_color": "black",
+      "secondary_color": null,
+      "formality_level": 1,
+      "seasons": [
+        "summer"
+      ],
+      "occasions": [
+        "exercise"
+      ]
+    },
+    {
+      "slug": "formal_dress",
+      "id": 10,
+      "name": "Formal Dress",
+      "category": "dress",
+      "primary_color": "purple",
+      "secondary_color": null,
+      "formality_level": 5,
+      "seasons": [
+        "fall",
+        "winter"
+      ],
+      "occasions": [
+        "formal_event"
+      ]
+    },
+    {
+      "slug": "brown_loafers",
+      "id": 11,
+      "name": "Brown Loafers",
+      "category": "footwear",
+      "primary_color": "brown",
+      "secondary_color": null,
+      "formality_level": 3,
+      "seasons": [
+        "spring",
+        "summer",
+        "fall",
+        "winter"
+      ],
+      "occasions": [
+        "casual",
+        "school",
+        "work",
+        "interview",
+        "dinner",
+        "date"
+      ]
+    },
+    {
+      "slug": "white_sneakers",
+      "id": 12,
+      "name": "White Sneakers",
+      "category": "footwear",
+      "primary_color": "white",
+      "secondary_color": null,
+      "formality_level": 2,
+      "seasons": [
+        "spring",
+        "summer",
+        "fall"
+      ],
+      "occasions": [
+        "casual",
+        "school",
+        "date"
+      ]
+    },
+    {
+      "slug": "black_dress_shoes",
+      "id": 13,
+      "name": "Black Dress Shoes",
+      "category": "footwear",
+      "primary_color": "black",
+      "secondary_color": null,
+      "formality_level": 4,
+      "seasons": [
+        "spring",
+        "summer",
+        "fall",
+        "winter"
+      ],
+      "occasions": [
+        "work",
+        "interview",
+        "dinner",
+        "date",
+        "formal_event"
+      ]
+    },
+    {
+      "slug": "running_shoes",
+      "id": 14,
+      "name": "Running Shoes",
+      "category": "footwear",
+      "primary_color": "blue",
+      "secondary_color": null,
+      "formality_level": 1,
+      "seasons": [
+        "spring",
+        "summer",
+        "fall"
+      ],
+      "occasions": [
+        "exercise"
+      ]
+    },
+    {
+      "slug": "navy_blazer",
+      "id": 15,
+      "name": "Navy Blazer",
+      "category": "outerwear",
+      "primary_color": "navy",
+      "secondary_color": null,
+      "formality_level": 4,
+      "seasons": [
+        "spring",
+        "fall",
+        "winter"
+      ],
+      "occasions": [
+        "work",
+        "interview",
+        "formal_event"
+      ]
+    },
+    {
+      "slug": "casual_jacket",
+      "id": 16,
+      "name": "Casual Jacket",
+      "category": "outerwear",
+      "primary_color": "beige",
+      "secondary_color": null,
+      "formality_level": 2,
+      "seasons": [
+        "spring",
+        "fall",
+        "winter"
+      ],
+      "occasions": [
+        "casual",
+        "school"
+      ]
+    },
+    {
+      "slug": "orange_shirt",
+      "id": 17,
+      "name": "Orange Shirt",
+      "category": "top",
+      "primary_color": "orange",
+      "secondary_color": null,
+      "formality_level": 3,
+      "seasons": [
+        "spring",
+        "fall"
+      ],
+      "occasions": [
+        "casual",
+        "school",
+        "dinner",
+        "date"
+      ]
+    },
+    {
+      "slug": "striped_sweater",
+      "id": 18,
+      "name": "Gray Navy-Trim Sweater",
+      "category": "top",
+      "primary_color": "gray",
+      "secondary_color": "navy",
+      "formality_level": 3,
+      "seasons": [
+        "spring",
+        "fall",
+        "winter"
+      ],
+      "occasions": [
+        "casual",
+        "school",
+        "work",
+        "date",
+        "dinner"
+      ]
+    },
+    {
+      "slug": "black_belt",
+      "id": 19,
+      "name": "Black Belt",
+      "category": "accessory",
+      "primary_color": "black",
+      "secondary_color": null,
+      "formality_level": 3,
+      "seasons": [
+        "spring",
+        "summer",
+        "fall",
+        "winter"
+      ],
+      "occasions": [
+        "work",
+        "interview",
+        "dinner"
+      ]
+    }
+  ],
+  "demo_profile": {
+    "preferred_colors": [
+      "navy",
+      "white",
+      "gray"
+    ],
+    "disliked_colors": [
+      "orange"
+    ],
+    "common_occasions": [
+      "casual",
+      "work",
+      "interview",
+      "dinner"
+    ],
+    "hair_color": "brown",
+    "eye_color": "brown",
+    "style_preferences": "Simple polished everyday clothing.",
+    "design_preferences": "Solid colors and subtle trim."
+  },
+  "scenarios": [
+    {
+      "slug": "A",
+      "name": "Interview",
+      "context": {
+        "occasion": "interview",
+        "season": "fall",
+        "formality_min": 3,
+        "formality_max": 4,
+        "limit": 10
+      },
+      "expectations": [
+        {
+          "kind": "nonempty"
+        },
+        {
+          "kind": "contains",
+          "item": "white_oxford"
+        },
+        {
+          "kind": "excludes",
+          "item": "white_sneakers"
+        }
+      ]
+    },
+    {
+      "slug": "B",
+      "name": "Casual / school",
+      "context": {
+        "occasion": "school",
+        "season": "fall",
+        "formality_min": 1,
+        "formality_max": 3,
+        "limit": 10
+      },
+      "expectations": [
+        {
+          "kind": "nonempty"
+        },
+        {
+          "kind": "contains",
+          "item": "black_tshirt"
+        },
+        {
+          "kind": "excludes",
+          "item": "black_dress_pants"
+        }
+      ]
+    },
+    {
+      "slug": "C",
+      "name": "Dinner / date",
+      "context": {
+        "occasion": "dinner",
+        "season": "spring",
+        "formality_min": 2,
+        "formality_max": 4,
+        "limit": 10
+      },
+      "expectations": [
+        {
+          "kind": "nonempty"
+        },
+        {
+          "kind": "contains",
+          "item": "gray_sweater"
+        }
+      ]
+    },
+    {
+      "slug": "D",
+      "name": "Exercise",
+      "context": {
+        "occasion": "exercise",
+        "season": "summer",
+        "formality_min": 1,
+        "formality_max": 2,
+        "limit": 10
+      },
+      "expectations": [
+        {
+          "kind": "exact_order",
+          "outfits": [
+            [
+              "athletic_tshirt",
+              "athletic_shorts",
+              "running_shoes"
+            ]
+          ]
+        },
+        {
+          "kind": "candidate_count",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "slug": "E",
+      "name": "Formal event",
+      "context": {
+        "occasion": "formal_event",
+        "season": "winter",
+        "formality_min": 4,
+        "formality_max": 5,
+        "limit": 10
+      },
+      "expectations": [
+        {
+          "kind": "nonempty"
+        },
+        {
+          "kind": "contains",
+          "item": "formal_dress"
+        },
+        {
+          "kind": "excludes",
+          "item": "white_sneakers"
+        }
+      ]
+    },
+    {
+      "slug": "F",
+      "name": "No complete outfit",
+      "context": {
+        "occasion": "interview",
+        "season": "fall",
+        "formality_min": 3,
+        "formality_max": 4,
+        "limit": 10
+      },
+      "wardrobe": [
+        "white_oxford",
+        "navy_chinos",
+        "running_shoes"
+      ],
+      "expectations": [
+        {
+          "kind": "empty"
+        },
+        {
+          "kind": "eligible_count",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "slug": "G",
+      "name": "Preferred-color influence",
+      "context": {
+        "occasion": "interview",
+        "season": "fall",
+        "formality_min": 3,
+        "formality_max": 4,
+        "limit": 10
+      },
+      "wardrobe": [
+        "light_blue_shirt",
+        "white_oxford",
+        "navy_chinos",
+        "brown_loafers"
+      ],
+      "profile": {
+        "preferred_colors": [
+          "white",
+          "navy"
+        ]
+      },
+      "expectations": [
+        {
+          "kind": "preference_change",
+          "winner": [
+            "white_oxford",
+            "navy_chinos",
+            "brown_loafers"
+          ],
+          "loser": [
+            "light_blue_shirt",
+            "navy_chinos",
+            "brown_loafers"
+          ],
+          "component": "preferred_colors",
+          "delta": 4,
+          "baseline_first": [
+            "light_blue_shirt",
+            "navy_chinos",
+            "brown_loafers"
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "H",
+      "name": "Disliked-color influence",
+      "context": {
+        "occasion": "dinner",
+        "season": "fall",
+        "formality_min": 2,
+        "formality_max": 4,
+        "limit": 10
+      },
+      "wardrobe": [
+        "orange_shirt",
+        "striped_sweater",
+        "navy_chinos",
+        "brown_loafers"
+      ],
+      "profile": {
+        "disliked_colors": [
+          "orange"
+        ]
+      },
+      "expectations": [
+        {
+          "kind": "preference_change",
+          "winner": [
+            "striped_sweater",
+            "navy_chinos",
+            "brown_loafers"
+          ],
+          "loser": [
+            "orange_shirt",
+            "navy_chinos",
+            "brown_loafers"
+          ],
+          "component": "disliked_colors",
+          "delta": -3,
+          "baseline_first": [
+            "orange_shirt",
+            "navy_chinos",
+            "brown_loafers"
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "I",
+      "name": "Secondary-color preference",
+      "context": {
+        "occasion": "dinner",
+        "season": "fall",
+        "formality_min": 2,
+        "formality_max": 4,
+        "limit": 10
+      },
+      "wardrobe": [
+        "gray_sweater",
+        "striped_sweater",
+        "black_dress_pants",
+        "brown_loafers"
+      ],
+      "profile": {
+        "preferred_colors": [
+          "navy"
+        ]
+      },
+      "expectations": [
+        {
+          "kind": "preference_change",
+          "winner": [
+            "striped_sweater",
+            "black_dress_pants",
+            "brown_loafers"
+          ],
+          "loser": [
+            "gray_sweater",
+            "black_dress_pants",
+            "brown_loafers"
+          ],
+          "component": "preferred_colors",
+          "delta": 2,
+          "baseline_first": [
+            "gray_sweater",
+            "black_dress_pants",
+            "brown_loafers"
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "J",
+      "name": "Deterministic tie",
+      "context": {
+        "occasion": "casual",
+        "season": "fall",
+        "formality_min": 1,
+        "formality_max": 5,
+        "limit": 10
+      },
+      "wardrobe": [
+        "white_oxford",
+        "light_blue_shirt",
+        "navy_chinos",
+        "brown_loafers",
+        "formal_dress"
+      ],
+      "overrides": {
+        "white_oxford": {
+          "primary_color": "red",
+          "formality_level": 1,
+          "seasons": [
+            "fall"
+          ],
+          "occasions": [
+            "casual"
+          ]
+        },
+        "light_blue_shirt": {
+          "primary_color": "red",
+          "formality_level": 1,
+          "seasons": [
+            "fall"
+          ],
+          "occasions": [
+            "casual"
+          ]
+        },
+        "navy_chinos": {
+          "primary_color": "green",
+          "formality_level": 1,
+          "seasons": [
+            "fall"
+          ],
+          "occasions": [
+            "casual"
+          ]
+        },
+        "brown_loafers": {
+          "primary_color": "blue",
+          "formality_level": 1,
+          "seasons": [
+            "fall"
+          ],
+          "occasions": [
+            "casual"
+          ]
+        },
+        "formal_dress": {
+          "primary_color": "purple",
+          "formality_level": 1,
+          "seasons": [
+            "fall"
+          ],
+          "occasions": [
+            "casual"
+          ]
+        }
+      },
+      "expectations": [
+        {
+          "kind": "exact_order",
+          "outfits": [
+            [
+              "light_blue_shirt",
+              "navy_chinos",
+              "brown_loafers"
+            ],
+            [
+              "white_oxford",
+              "navy_chinos",
+              "brown_loafers"
+            ],
+            [
+              "formal_dress",
+              "brown_loafers"
+            ]
+          ]
+        },
+        {
+          "kind": "all_scores",
+          "value": 0
+        }
+      ]
+    }
+  ]
+}

@@ -21,3 +21,7 @@ build/
 *.sqlite
 *.sqlite3
 uploads/
+
+# Isolated demo marker/data and local evaluation reports
+backend/data/demo/
+backend/evaluation/results/

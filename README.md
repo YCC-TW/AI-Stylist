@@ -12,6 +12,21 @@ AI-Stylist is a master's-level software project focused on building a personal v
 
 Build a minimal virtual wardrobe that can store clothing items with images and structured attributes, then display and manage those items through the application.
 
+## Evaluation and isolated demo (Task K)
+
+From `backend/` with the Python environment activated:
+
+```powershell
+python scripts/evaluate_recommender.py
+python scripts/seed_demo_data.py --reset
+```
+
+The offline evaluator measures the unchanged Task H engine using 19 synthetic
+items and ten controlled scenarios, without a server, database, or OpenAI call.
+The seeder targets only `backend/data/demo/`, never the development wardrobe.
+Stop the demo server before `--reset`; this flag explicitly replaces demo data.
+See [evaluation methodology, measured baseline, and demo launch instructions](docs/evaluation.md).
+
 ## Backend foundation
 
 The backend foundation uses Python, FastAPI, synchronous SQLAlchemy, SQLite, and Alembic. It includes a database-backed health check and the route/service structure used by the wardrobe API.

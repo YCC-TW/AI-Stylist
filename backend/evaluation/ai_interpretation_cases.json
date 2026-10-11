@@ -1,0 +1,62 @@
+{
+  "version": "1.0",
+  "status": "Specification only; live AI evaluation not run.",
+  "cases": [
+    {
+      "slug": "professional_interview",
+      "prompt": "I have a software engineering interview and want to look professional but not too formal.",
+      "occasion": "interview",
+      "acceptable_ranges": [
+        [
+          3,
+          4
+        ]
+      ]
+    },
+    {
+      "slug": "running",
+      "prompt": "I'm going for a run.",
+      "occasion": "exercise",
+      "acceptable_ranges": [
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          2
+        ]
+      ]
+    },
+    {
+      "slug": "black_tie",
+      "prompt": "I'm attending a black-tie gala.",
+      "occasion": "formal_event",
+      "acceptable_ranges": [
+        [
+          4,
+          5
+        ],
+        [
+          5,
+          5
+        ]
+      ]
+    },
+    {
+      "slug": "relaxed_dinner",
+      "prompt": "I'm meeting someone for dinner somewhere nice but relaxed.",
+      "occasion": "dinner",
+      "acceptable_ranges": [
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          3
+        ]
+      ]
+    }
+  ]
+}
