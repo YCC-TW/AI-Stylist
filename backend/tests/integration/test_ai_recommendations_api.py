@@ -131,8 +131,9 @@ def test_provider_error_does_not_leak_internals(client, ai, caplog):
     assert "test-only-not-a-real-credential" not in response.text + caplog.text
 
 
-def test_missing_key_affects_only_ai_endpoint(client, scenario):
-    client.app.dependency_overrides[get_settings] = lambda: Settings(_env_file=None, openai_api_key=None)
+@pytest.mark.parametrize("key", [None, "", "sk-your-real-key", "changeme"])
+def test_missing_key_affects_only_ai_endpoint(client, scenario, key):
+    client.app.dependency_overrides[get_settings] = lambda: Settings(_env_file=None, openai_api_key=key)
     response = client.post(URL, json=REQUEST)
     assert response.status_code == 503
     assert response.json() == {"detail": ai_interpreter.UNAVAILABLE_MESSAGE}

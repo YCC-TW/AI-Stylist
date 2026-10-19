@@ -235,9 +235,10 @@ seeder calls the interpreter. Pytest still blocks unmocked OpenAI clients.
 
 A future separately authorized live experiment should measure occasion exact
 matches, acceptable ranges, and schema-valid outputs over attempted prompts,
-with failures visible. Provider failure counts require a reliable classification:
-Task J sanitizes several failure types into one exception, so do not infer a
-provider-vs-schema breakdown from it. Record dataset version/model/repetition
+with failures visible. The later OpenAI hardening provides allowlisted internal
+failure categories and an opt-in connectivity/structured-output diagnostic;
+the browser still receives a generic error. These smoke checks do not measure
+accuracy over this dataset. Record dataset version/model/repetition
 policy, never credentials or sensitive provider metadata.
 
 Separating examples from explicit success criteria follows the

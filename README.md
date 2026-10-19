@@ -179,6 +179,115 @@ Each AI action is fresh and stateless with Responses `store=False`; the applicat
 
 Tests fake the SDK boundary (including real SDK parsing over a mock HTTP transport); normal pytest explicitly blocks unmocked OpenAI client construction. Live paid smoke testing is separate and optional when a local key is configured. No database model or migration changes are needed.
 
+
+#### Safe OpenAI setup and diagnostics
+
+The two environment files have different purposes:
+
+- `frontend/.env` contains public browser settings such as
+  `VITE_API_BASE_URL=http://localhost:8000`.
+- `backend/.env` contains backend-only settings. **Never place the OpenAI key
+  in frontend/.env or any VITE_* variable.**
+
+From the repository root, in PowerShell:
+
+```powershell
+cd backend
+# First-time setup only; do not overwrite an existing .env:
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+```
+
+Edit `backend/.env` privately in your local editor. Replace the blank
+`AI_STYLIST_OPENAI_API_KEY` value with your real key from the OpenAI API platform.
+Do not paste a key into shell commands, screenshots, issue reports, or chat.
+The following shows field meanings only; the angle-bracket text is NOT a key:
+
+```dotenv
+AI_STYLIST_OPENAI_API_KEY=<real key from OpenAI API platform>
+AI_STYLIST_OPENAI_MODEL=gpt-6-luna
+AI_STYLIST_OPENAI_TIMEOUT_SECONDS=30
+```
+
+Missing/blank keys and known examples (including the angle-bracket text above)
+disable AI safely. Unknown non-placeholder values are allowed to proceed to
+provider authentication: local detection does not establish that a key is valid.
+Process environment values override `backend/.env`, including an explicitly
+empty value. Check for a stale override if editing the file seems ineffective.
+
+Settings are cached per backend process. **Restart FastAPI after changing
+backend/.env**, even when using reload:
+
+```powershell
+python -m uvicorn app.main:app --reload
+```
+
+Run the offline preflight from `backend/`:
+
+```powershell
+python scripts/check_openai.py
+```
+
+It uses the same Settings loader and displays only configured/placeholder
+booleans, model, and timeout—never key characters. It makes zero network calls.
+A fresh CLI process reloads settings; a successful CLI check does not mean an
+already-running backend has reloaded its cached settings.
+
+Only explicitly requested live checks send requests to OpenAI and can incur charges:
+
+```powershell
+python scripts/check_openai.py --live
+python scripts/check_openai.py --live --structured
+```
+
+The first mode sends one short Responses request with a 256-output-token cap.
+The second first checks connectivity and, only on success, makes one additional
+call through the unchanged production `responses.parse` path, using its existing
+2048-token cap, schema, instructions, timeout, and no automatic retries.
+Both use `store=False`. `--structured` without `--live` is rejected.
+The script prints only the validated occasion, formality range, and summary;
+it never prints raw responses, provider messages, request headers, or tracebacks.
+SDK logging is suppressed during CLI checks, including when OPENAI_LOG is set.
+Exit codes: 0 success, 1 live check failed, 2 invalid configuration/CLI usage.
+
+| Safe category | Corrective action |
+| --- | --- |
+| Configuration: missing/placeholder key | Set a real key privately in backend/.env; check environment overrides; restart |
+| Authentication | Check whether the API key is invalid, revoked, or from the wrong project |
+| Rate limit / quota | For insufficient quota, check API billing/credits/project limits; otherwise wait and review rate limits |
+| Model access / request | Check model availability to the API project, permissions, and request compatibility |
+| Timeout | Check connectivity/service status and the configured timeout |
+| Network / connection | Check proxy, firewall, TLS, and internet access |
+| Provider service | Check OpenAI service status and retry later |
+| Refusal / incomplete | No partial interpretation is accepted; review the request and completion budget |
+| Structured output | Output was absent or invalid for the application schema |
+| Unknown OpenAI error | Safe fallback; no provider details or secret-bearing traceback is displayed |
+
+The browser continues to receive the same generic 503 and manual-mode guidance.
+Backend logs contain only an allowlisted category, not the prompt, key, headers,
+or provider response. Some parsing failures occur inside the SDK before a
+response status is available; these are classified as invalid output rather
+than guessing whether generation was incomplete.
+
+ChatGPT Plus does not provide API billing or guarantee project/model access.
+API credentials, billing, and model access are external account configuration;
+this application does not bypass restrictions or substitute another model.
+The current call shape was checked against the installed SDK 3.28.0 and the
+[official Structured Outputs guide](https://developers.openai.com/api/docs/guides/structured-outputs?api-mode=responses).
+See [official API error guidance](https://developers.openai.com/api/docs/guides/error-codes)
+for account/connectivity troubleshooting.
+
+After both live checks pass, restart the backend and use Swagger at `/docs`
+or the Describe with AI form to submit:
+
+```json
+{"prompt":"I have a software engineering interview and want to look professional but not too formal.","season":"fall","limit":3}
+```
+
+Expect HTTP 200 with validated interpretation/context and owned-wardrobe
+recommendations (an empty list is valid when no complete outfit fits).
+On an AI failure, the manual `POST /api/v1/recommendations` path remains usable.
+Live diagnostics are not automatically run by pytest, startup, or the evaluator.
+
 ### Wardrobe search, filtering, and sorting
 
 `GET /api/v1/clothing-items` still returns an array of items. Optional query parameters:

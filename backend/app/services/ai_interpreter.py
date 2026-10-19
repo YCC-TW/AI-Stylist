@@ -5,9 +5,10 @@ import logging
 from openai import OpenAI, OpenAIError
 from pydantic import ValidationError
 
-from app.core.config import Settings
+from app.core.config import Settings, openai_key_status
 from app.models.enums import FORMALITY_DESCRIPTIONS, FORMALITY_LABELS, Occasion
 from app.schemas.ai_recommendation import AIRequestInterpretation
+from app.services.openai_errors import FailureCategory, classify_error, response_failure
 
 logger = logging.getLogger(__name__)
 UNAVAILABLE_MESSAGE = (
@@ -16,7 +17,8 @@ UNAVAILABLE_MESSAGE = (
 
 
 class AIInterpretationUnavailable(Exception):
-    def __init__(self) -> None:
+    def __init__(self, category: FailureCategory = FailureCategory.UNKNOWN) -> None:
+        self.category = category
         super().__init__(UNAVAILABLE_MESSAGE)
 
 
@@ -47,13 +49,16 @@ def interpretation_instructions() -> str:
 
 def interpret_request(prompt: str, settings: Settings) -> AIRequestInterpretation:
     secret = settings.openai_api_key
-    if secret is None or not secret.get_secret_value().strip():
-        raise AIInterpretationUnavailable()
     try:
+        status = openai_key_status(secret)
+        if status != "configured":
+            raise AIInterpretationUnavailable(
+                FailureCategory.MISSING_KEY if status == "missing" else FailureCategory.PLACEHOLDER_KEY,
+            )
         # Lazy construction keeps every non-AI feature available without credentials.
         # Disable automatic retries so one submit does not silently repeat paid calls.
         with OpenAI(
-            api_key=secret.get_secret_value(),
+            api_key=secret.get_secret_value().strip(),
             base_url="https://api.openai.com/v1",
             timeout=settings.openai_timeout_seconds,
             max_retries=0,
@@ -66,11 +71,15 @@ def interpret_request(prompt: str, settings: Settings) -> AIRequestInterpretatio
                 store=False,
                 max_output_tokens=2048,
             )
-        if response.status != "completed" or response.output_parsed is None:
-            raise AIInterpretationUnavailable()
+        failure = response_failure(response)
+        if failure is not None:
+            raise AIInterpretationUnavailable(failure)
+        if getattr(response, "output_parsed", None) is None:
+            raise AIInterpretationUnavailable(FailureCategory.INVALID_OUTPUT)
         # Validate even a constructed/model instance at the external trust boundary.
         return AIRequestInterpretation.model_validate(response.output_parsed)
-    except (OpenAIError, ValidationError, ValueError, AIInterpretationUnavailable):
+    except (OpenAIError, ValidationError, ValueError, AIInterpretationUnavailable) as error:
         # Never include exceptions, request text, credentials, or SDK objects in logs.
-        logger.warning("OpenAI interpretation unavailable or invalid")
-        raise AIInterpretationUnavailable() from None
+        category = error.category if isinstance(error, AIInterpretationUnavailable) else classify_error(error)
+        logger.warning("OpenAI interpretation failed: %s", category.value)
+        raise AIInterpretationUnavailable(category) from None

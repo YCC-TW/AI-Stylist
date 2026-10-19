@@ -1,5 +1,6 @@
 from functools import lru_cache
 from pathlib import Path
+from typing import Literal
 
 from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -7,6 +8,22 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 BACKEND_DIR = Path(__file__).resolve().parents[2]
 DEFAULT_DATABASE_PATH = (BACKEND_DIR / "data" / "ai_stylist.db").as_posix()
 DEFAULT_UPLOAD_DIRECTORY = BACKEND_DIR / "data" / "uploads"
+
+# Reject known examples only. Unknown formats must reach provider authentication.
+PLACEHOLDER_KEYS = frozenset({
+    "sk-your-real-key", "sk-your-key-here", "sk-...", "your-api-key",
+    "your-openai-api-key", "your-key-here", "changeme", "replace-me",
+    "<real key from openai api platform>", "<your-api-key>",
+})
+
+
+def openai_key_status(secret: SecretStr | None) -> Literal["missing", "placeholder", "configured"]:
+    value = secret.get_secret_value().strip() if secret is not None else ""
+    if not value:
+        return "missing"
+    if value.casefold().replace("_", "-") in PLACEHOLDER_KEYS:
+        return "placeholder"
+    return "configured"
 
 
 class Settings(BaseSettings):
