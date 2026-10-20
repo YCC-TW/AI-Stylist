@@ -58,7 +58,7 @@ export function AIRecommendationPanel() {
 
   return <section aria-label="Describe with AI" className="ai-recommendations">
     <h2>Describe with AI</h2>
-    <p>AI interprets the occasion and formality. The rule-based engine selects and scores only your wardrobe items.</p>
+    <p>AI interprets the occasion and formality, then explains the results. The rule-based engine alone selects, scores, and ranks your wardrobe outfits.</p>
     <form className="filter-panel" aria-label="AI recommendation context" aria-busy={busy} noValidate
       onSubmit={generate} onChange={() => { setError(''); setResult(null); }}>
       <fieldset disabled={busy}>
@@ -66,7 +66,7 @@ export function AIRecommendationPanel() {
           <textarea name="prompt" rows={3} maxLength={1000} required aria-describedby="ai-request-help"
             placeholder="I have a software engineering interview. I want to look professional, but not too formal." />
         </label>
-        <p id="ai-request-help"><small>Your description is sent to OpenAI. Stored wardrobe images, items, and profile data are not sent. Avoid including sensitive personal information.</small></p>
+        <p id="ai-request-help"><small>Your description is sent to OpenAI to interpret your request. To explain recommendations, selected clothing names, categories, colors, and formality, request context, scores, and relevant saved color preferences are also sent. Clothing images and your full wardrobe are not sent. Avoid sensitive information in descriptions or clothing names.</small></p>
         <div className="filter-grid">
           <label>Season<select name="season" defaultValue="" required>
             <option value="">Choose season</option>
@@ -79,7 +79,7 @@ export function AIRecommendationPanel() {
       </fieldset>
     </form>
     {error && <p role="alert" className="error">{error}</p>}
-    {busy && <p role="status">Interpreting your request and finding wardrobe outfits…</p>}
+    {busy && <p role="status">Interpreting your request and preparing outfit recommendations…</p>}
     {result && <>
       <div className="panel ai-interpretation">
         <h3>AI interpretation</h3>
@@ -91,7 +91,10 @@ export function AIRecommendationPanel() {
         </dl>
         <p><small>The outfits and scores below come from the deterministic wardrobe engine, not OpenAI.</small></p>
       </div>
-      <RecommendationResults context={result.context} response={result.result} />
+      {result.explanation_status === 'unavailable' && result.result.recommendations.length > 0 &&
+        <p role="status">AI explanations are temporarily unavailable. Your outfit recommendations are still available below.</p>}
+      <RecommendationResults context={result.context} response={result.result}
+        explanations={result.explanation_status === 'available' ? result.explanations : undefined} />
     </>}
   </section>;
 }

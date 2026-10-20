@@ -1,8 +1,9 @@
-from typing import Self
+from typing import Literal, Self
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from app.models.enums import Occasion, Season
+from app.schemas.ai_explanation import OutfitExplanation
 from app.schemas.recommendation import RecommendationRequest, RecommendationResponse
 
 
@@ -45,3 +46,5 @@ class AIRecommendationResponse(BaseModel):
     interpretation: AIRequestInterpretation
     context: RecommendationRequest
     result: RecommendationResponse
+    explanation_status: Literal["available", "unavailable", "not_applicable"] = "unavailable"
+    explanations: list[OutfitExplanation] = Field(default_factory=list)

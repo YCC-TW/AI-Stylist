@@ -163,7 +163,7 @@ Recommendations now has two independent sections: **Describe with AI** and **Cho
 
 The prompt is trimmed and must contain 1–1000 characters. Season is required; limit uses strict integer semantics. Unknown fields are rejected. The response contains `interpretation` (occasion, formality_min, formality_max, summary), `context` (the existing RecommendationRequest), and `result` (the existing RecommendationResponse). The official OpenAI Python SDK uses Responses `responses.parse(text_format=AIRequestInterpretation)` with Structured Outputs, followed by Pydantic validation, including ordered integer bounds from 1–5 and a nonblank summary of at most 300 characters.
 
-Only the request text, allowed occasion values/mapping instructions, formality definitions, and output schema are supplied as model context. Season/count stay local. **No stored wardrobe items, names, IDs, photos, paths, or profile fields are sent to OpenAI.** Avoid typing sensitive information into the description itself. OpenAI cannot select clothes or change eligibility, scoring, ranking, or local color preferences: the validated interpretation plus the user's season/count goes to the existing Task H service. No second AI call explains outfits.
+The interpretation call still sends only request text, allowed occasion values/mapping instructions, formality definitions, and the output schema. It receives no wardrobe or profile data. Task L adds a separate explanation call after Task H finishes; that call sends limited **selected clothing metadata** as detailed below. OpenAI cannot select clothes or change eligibility, scoring, ranking, or local color preferences: the validated interpretation plus the user's season/count goes to the existing Task H service.
 
 #### Optional backend configuration
 
@@ -171,14 +171,82 @@ From `backend/`, install the updated dependencies with `python -m pip install -e
 
 - `AI_STYLIST_OPENAI_API_KEY`: your private API key, set only in the ignored backend `.env` or backend process environment. Leave empty to disable AI. Never put it in React, a `VITE_*` setting, screenshots, or Git.
 - `AI_STYLIST_OPENAI_MODEL`: defaults to `gpt-6-luna`; override with a model available to your API project that supports Responses Structured Outputs.
-- `AI_STYLIST_OPENAI_TIMEOUT_SECONDS`: defaults to 30, allowed range 1–60 seconds. The client has automatic retries disabled and a 2048 output-token cap.
+- `AI_STYLIST_OPENAI_TIMEOUT_SECONDS`: defaults to 30, allowed range 1–60 seconds per provider call. Automatic retries are disabled. Interpretation has a 2048 output-token cap; Task L's batched explanation has a 4096-token cap.
 
 Restart the backend after changing configuration. The client is created lazily per AI request and closed afterwards. No key is required to start the application or use wardrobe, Preferences, health, or manual recommendations. Missing credentials, provider/network/timeout failures, refusals, incomplete responses, and invalid interpretation output produce a sanitized 503 with manual-form guidance; invalid user input returns 422. Provider errors, credentials, and request text are not included in application error logs. Do not enable verbose SDK/HTTP logging with private requests.
 
-Each AI action is fresh and stateless with Responses `store=False`; the application saves no prompts, interpretations, history, or usage records. This is not a guarantee of zero provider retention; OpenAI's applicable data controls still apply. AI/manual inputs and results remain separate, and manual mode stays usable during an AI request or failure. Changing AI inputs clears its stale output; leaving Recommendations aborts the browser request and ignores late responses. Browser cancellation may not stop work already underway on the backend/provider.
+Each AI action is fresh and stateless with Responses `store=False`; the application saves no prompts, interpretations, explanations, history, or usage records. This is not a guarantee of zero provider retention; OpenAI's applicable data controls still apply. AI/manual inputs and results remain separate, and manual mode stays usable during an AI request or failure. Changing AI inputs clears its stale output; leaving Recommendations aborts the browser request and ignores late responses. Browser cancellation may not stop work already underway on the backend/provider or prevent its cost.
 
 Tests fake the SDK boundary (including real SDK parsing over a mock HTTP transport); normal pytest explicitly blocks unmocked OpenAI client construction. Live paid smoke testing is separate and optional when a local key is configured. No database model or migration changes are needed.
 
+
+### AI-generated outfit explanations (Task L)
+
+The AI workflow is now: interpretation → unchanged Task H selection/scoring/ranking
+→ one batched explanation request for all returned outfits. The manual endpoint
+never calls OpenAI. Empty results skip explanations. There is no AI selection,
+reranking, replacement clothing, relaxed filtering, or recommendation history.
+The interpreter and explainer remain separate services.
+
+The existing AI request body is unchanged. Its response retains `interpretation`,
+`context`, and the unmodified Task H `result`, and adds:
+
+```json
+{
+  "explanation_status": "available",
+  "explanations": [{"rank": 1, "explanation": "A short explanation of this selected outfit."}]
+}
+```
+
+`available` requires exactly one valid explanation for every returned rank.
+`unavailable` returns an empty explanation list but **HTTP 200 with all original
+outfits, scores, and ranking** when the explanation stage fails.
+`not_applicable` means no outfits were returned and no explanation call was made.
+Initial interpretation failure still returns sanitized 503; invalid input is 422.
+Provider errors are logged only as allowlisted categories.
+
+The dedicated Structured Outputs schema permits only `explanations`, each with
+a strict integer `rank` and `explanation` text. Application validation rejects
+missing, duplicate, extra, or out-of-range ranks, blank text, extra object fields,
+and text longer than 1200 characters. A bad entry rejects the entire batch.
+Rank—not the provider's array order—associates text with an existing outfit.
+Instructions ask for 2–4 sentences and roughly 30–120 words; those stylistic
+targets are not rigid language-dependent validation rules.
+
+**Explanation privacy boundary:** the explicitly allowlisted payload contains
+the original request; occasion, season, and formality range; selected outfit
+rank/type; selected clothing names, categories, primary/secondary colors and
+formality; exact scores and breakdowns; and saved preferred/disliked colors
+intersected with colors present in selected outfits. The explanation call sends
+no item IDs, images, image URLs/filenames/paths, notes, unselected items, full
+wardrobe, connection details, hair/eye colors, or style/design free text.
+Credentials are used only for backend provider authentication, not as model input.
+Do not put sensitive information in descriptions or clothing names: those free-text
+fields are sent as data. Provider data policies still apply.
+
+React shows each explanation as plain text inside its existing recommendation
+card, above the unchanged numerical breakdown. An unavailable explanation shows
+one nonblocking notice; the outfits remain usable. Older responses without the
+new fields still render cards. Loading, duplicate-submit protection, cancellation,
+navigation, and stale-result clearing are preserved.
+
+Costs are bounded to one interpretation call plus at most one explanation call,
+using the same configurable model (default `gpt-6-luna`), no automatic retries,
+no background requests, and `store=False` on both. Two sequential calls add
+latency and can each consume the configured timeout; browser cancellation does
+not guarantee server/provider cancellation. A large batch can exhaust its output
+budget; this safely returns outfits without explanations rather than retrying.
+Automated tests mock both client boundaries, including SDK parsing over mock HTTP.
+There are no new dependencies, tables, or migrations.
+
+Natural-language explanations can still make unsupported claims; structural
+validation cannot establish fashion quality or eliminate hallucinations.
+Instructions constrain claims to supplied metadata and treat names/descriptions
+as untrusted data, not commands. No images are inspected. Use the
+[separate explanation review examples and rubric](docs/explanation-evaluation.md)
+for quality review; Task K's deterministic metrics remain independent.
+The existing `check_openai.py --live --structured` diagnostic tests interpretation
+only, not Task L's endpoint explanation stage.
 
 #### Safe OpenAI setup and diagnostics
 

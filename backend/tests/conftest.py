@@ -18,6 +18,7 @@ def forbid_live_openai(monkeypatch):
     def forbidden(*args, **kwargs):
         raise AssertionError("Mock the OpenAI client boundary in automated tests.")
     monkeypatch.setattr("app.services.ai_interpreter.OpenAI", forbidden)
+    monkeypatch.setattr("app.services.ai_explainer.OpenAI", forbidden)
 
 
 @pytest.fixture

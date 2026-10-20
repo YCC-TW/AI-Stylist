@@ -22,6 +22,11 @@ vi.mock('../api/aiRecommendations', () => ({ aiRecommendationsApi: { generate: v
 const response: AIRecommendationResponse = {
   interpretation: { occasion: 'interview', formality_min: 3, formality_max: 4, summary: 'Professional interview clothing without being overdressed.' },
   context: requestContext, result: recommendationResponse,
+  explanation_status: 'available',
+  explanations: [
+    { rank: 2, explanation: 'The orange dress and brown loafers form the second selected outfit.' },
+    { rank: 1, explanation: 'The white shirt, navy trousers, and brown loafers form the first selected outfit.' },
+  ],
 };
 beforeEach(() => {
   vi.resetAllMocks();
@@ -58,7 +63,8 @@ it('renders independent AI and manual sections, privacy notice, and defaults', a
   expect(control('Season')).toHaveValue('');
   expect(control('Number of Recommendations')).toHaveValue(3);
   expect(screen.getByText(/no weather or location is detected/)).toBeInTheDocument();
-  expect(screen.getByText(/Stored wardrobe images, items, and profile data are not sent/)).toBeInTheDocument();
+  expect(screen.getByText(/Clothing images and your full wardrobe are not sent/)).toBeInTheDocument();
+  expect(screen.getByText(/relevant saved color preferences are also sent/)).toBeInTheDocument();
   expect(aiRecommendationsApi.generate).not.toHaveBeenCalled();
 });
 
@@ -113,6 +119,9 @@ it('shows interpretation above shared ranked cards with unchanged score breakdow
   expect(within(cards[0]).getByRole('img', { name: shirt.name })).toHaveAttribute('src', expect.stringContaining('/1/image?v='));
   expect(within(cards[0]).getByText('Score:')).toHaveTextContent('11.5');
   expect(within(cards[0]).getByLabelText('Score breakdown')).toHaveTextContent('Formality fit+5.5Preferred colors+4Disliked colors0Color harmony+2Total11.5');
+  expect(within(cards[0]).getByText(response.explanations![1].explanation)).toBeInTheDocument();
+  expect(within(cards[0]).queryByText(response.explanations![0].explanation)).not.toBeInTheDocument();
+  expect(within(cards[1]).getByText(response.explanations![0].explanation)).toBeInTheDocument();
 });
 
 it('uses human-readable enum labels for formal events', async () => {
@@ -141,7 +150,7 @@ it('shows loading and blocks duplicate submission while manual remains available
 });
 
 it('keeps the AI interpretation when there are no complete outfits', async () => {
-  vi.mocked(aiRecommendationsApi.generate).mockResolvedValue({ ...response, result: {
+  vi.mocked(aiRecommendationsApi.generate).mockResolvedValue({ ...response, explanation_status: 'not_applicable', explanations: [], result: {
     recommendations: [], eligible_item_count: 1, candidate_count: 0, profile_applied: false,
   } });
   const user = await open();
@@ -150,6 +159,7 @@ it('keeps the AI interpretation when there are no complete outfits', async () =>
   expect(region.getByText(response.interpretation.summary)).toBeInTheDocument();
   expect(region.getByText(/No complete outfit matches/)).toBeInTheDocument();
   expect(region.queryByRole('article')).not.toBeInTheDocument();
+  expect(region.queryByText(/AI explanations are temporarily unavailable/)).not.toBeInTheDocument();
   expect(aiRecommendationsApi.generate).toHaveBeenCalledTimes(1);
 });
 
@@ -185,6 +195,7 @@ it.each(['prompt', 'season', 'limit'])('clears stale AI output when %s changes',
   if (field === 'limit') fireEvent.change(control('Number of Recommendations'), { target: { value: '1' } });
   expect(within(aiRegion()).queryByRole('heading', { name: 'AI interpretation' })).not.toBeInTheDocument();
   expect(within(aiRegion()).queryByRole('article')).not.toBeInTheDocument();
+  expect(screen.queryByText(response.explanations![0].explanation)).not.toBeInTheDocument();
 });
 
 it('regenerates identical input and keeps manual inputs and results separate', async () => {
@@ -197,6 +208,7 @@ it('regenerates identical input and keeps manual inputs and results separate', a
   expect(manual().getByLabelText('Occasion')).toHaveValue('dinner');
   expect(manual().getByLabelText('Season')).toHaveValue('summer');
   expect(manual().getAllByRole('article')).toHaveLength(2);
+  expect(manual().queryByText('Why AI Stylist recommends this outfit')).not.toBeInTheDocument();
   await user.type(promptInput(), ' now');
   expect(manual().getAllByRole('article')).toHaveLength(2);
 });
@@ -219,4 +231,50 @@ it('aborts on leaving, ignores late responses, and preserves Wardrobe/Preference
   await user.click(screen.getByRole('button', { name: 'My Wardrobe' }));
   expect(screen.getByRole('button', { name: `View ${shirt.name}` })).toBeInTheDocument();
   expect(clothingItems.list).toHaveBeenCalledTimes(1);
+});
+
+it('keeps outfits and scores visible with a nonblocking explanation failure', async () => {
+  vi.mocked(aiRecommendationsApi.generate).mockResolvedValue({
+    ...response, explanation_status: 'unavailable', explanations: [],
+  });
+  const user = await open();
+  await fill(user); await submit(user);
+  const region = within(aiRegion());
+  expect(region.getByText(/AI explanations are temporarily unavailable/)).toBeInTheDocument();
+  expect(region.getAllByRole('article')).toHaveLength(2);
+  expect(region.getAllByLabelText('Score breakdown')).toHaveLength(2);
+  expect(region.getByText(response.interpretation.summary)).toBeInTheDocument();
+  expect(region.queryByRole('alert')).not.toBeInTheDocument();
+  expect(region.queryByText('Why AI Stylist recommends this outfit')).not.toBeInTheDocument();
+});
+
+it('does not show stray explanations when status is unavailable', async () => {
+  vi.mocked(aiRecommendationsApi.generate).mockResolvedValue({
+    ...response, explanation_status: 'unavailable',
+  });
+  const user = await open();
+  await fill(user); await submit(user);
+  expect(screen.queryByText(response.explanations![0].explanation)).not.toBeInTheDocument();
+  expect(within(aiRegion()).getAllByRole('article')).toHaveLength(2);
+});
+
+it('supports older additive-field-free responses without claiming explanations succeeded', async () => {
+  vi.mocked(aiRecommendationsApi.generate).mockResolvedValue({
+    interpretation: response.interpretation, context: response.context, result: response.result,
+  });
+  const user = await open();
+  await fill(user); await submit(user);
+  expect(within(aiRegion()).getAllByRole('article')).toHaveLength(2);
+  expect(screen.queryByText('Why AI Stylist recommends this outfit')).not.toBeInTheDocument();
+});
+
+it('renders explanation text safely rather than interpreting markup', async () => {
+  const text = '<img src=x onerror="alert(1)"> is untrusted model text.';
+  vi.mocked(aiRecommendationsApi.generate).mockResolvedValue({
+    ...response, explanations: [{ rank: 1, explanation: text }],
+  });
+  const user = await open();
+  await fill(user); await submit(user);
+  const explanation = screen.getByText(text);
+  expect(explanation.querySelector('img')).toBeNull();
 });

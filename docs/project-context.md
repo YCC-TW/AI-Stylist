@@ -426,7 +426,7 @@ The backend recommendation endpoint uses explicit season, occasion, and formalit
 
 The React Recommendations screen retains Task I's manual structured form and adds a separate optional natural-language form. The user selects season and result count explicitly. FastAPI's new POST `/api/v1/ai/recommendations` sends only the request text, controlled occasion/formality guidance, and the output schema to the official OpenAI Responses API. Structured Outputs and Pydantic constrain the interpretation to occasion, ordered 1–5 formality bounds, and a short context summary. Model configuration is backend-only, defaulting to `gpt-6-luna` with an environment override; the API key is optional and secret.
 
-The confirmed sequence is: text → AI interpretation → validated context plus user-selected season/count → unchanged Task H `recommend_outfits` service → ranked owned-wardrobe items and deterministic score breakdown. OpenAI never receives stored wardrobe records/images/paths or profile data, and cannot construct candidates, override hard filters, score, or rank. The browser uses the same result-card component in both modes. Profile-color scoring remains local.
+The Task J sequence is: text → AI interpretation → validated context plus user-selected season/count → unchanged Task H `recommend_outfits` service → ranked owned-wardrobe items and deterministic score breakdown. The interpretation call never receives stored wardrobe or profile data. Task L extends this sequence with a separate limited-metadata explanation call described below; neither call can construct candidates, override hard filters, score, or rank. The browser uses the same result-card component in both modes. Profile-color scoring remains local.
 
 Every AI request is stateless with provider response storage disabled; no prompts, interpretations, conversations, usage records, or recommendation history are stored by the application. Provider data-retention policies still apply to submitted text. Missing keys and upstream/invalid-output failures affect only the AI endpoint and return safe unavailability guidance; manual recommendations remain independently usable. Task J adds no migration, weather/location inference, AI outfit explanation, or second provider call.
 
@@ -441,6 +441,46 @@ Task H/Task J production behavior, schema, and dependencies remain unchanged.
 Live LLM interpretation accuracy is reported separately from deterministic
 correctness; the interpretation specification has not been run against a live
 API. Confirmed methodology and baseline evidence are in `docs/evaluation.md`.
+
+## Confirmed AI explanation architecture (Task L)
+
+After interpretation and the unchanged Task H engine finish, a separate
+`ai_explainer` service explains only the selected outfits in one batched Responses
+Structured Outputs request. Empty results skip the call; manual recommendations
+never invoke either AI service. The existing configurable model remains
+`gpt-6-luna` by default. Both calls use `store=False`, no retries, and the configured
+per-call timeout. Interpretation is capped at 2048 output tokens; explanation at
+4096. There is no background generation, persistence, schema migration, or new
+dependency. Two sequential calls can increase latency and cost.
+
+The existing AI endpoint adds `explanation_status` and rank-keyed `explanations`,
+without changing Task H response schemas. Exactly one bounded, nonblank text
+(maximum 1200 characters) is required for each returned integer rank; duplicate,
+missing, extra or invalid entries reject the entire batch. Provider ordering is
+not trusted. Success is `available`; provider/validation failure is `unavailable`
+with an empty list and HTTP 200 retaining the exact deterministic results.
+Empty outfits return `not_applicable`. Initial interpretation failure remains
+sanitized 503. Logs expose allowlisted categories only.
+
+This deliberately expands Task J's privacy boundary only for the explanation
+stage. It sends the request, occasion/season/formality context, rank/type, selected
+clothing names/categories/colors/formality, scores/breakdowns, and relevant saved
+preferred/disliked colors. An explicit payload builder excludes item IDs, images,
+image metadata/paths, notes, unselected wardrobe items, full profiles, hair/eye
+colors, style/design text, database details and internal paths. User-entered
+descriptions/names remain potentially sensitive; the UI explains their use.
+Provider retention policies apply despite `store=False`.
+
+Explanations are additional plain text on the shared recommendation cards;
+deterministic scores remain visible. Failure is nonblocking, manual mode is
+independent, and leaving/changing context prevents stale display. Browser abort
+does not guarantee cancellation of provider processing or charges.
+Prompt constraints prohibit invented items, purchases, unsupported materials,
+visual claims and private reasoning; user descriptions/names are data, not
+instructions. Structural validation does not prove semantic truth.
+[Explanation review examples and rubric](explanation-evaluation.md) are separate
+from the unchanged Task K deterministic dataset, evaluator, and metrics.
+No AI accuracy is inferred from mocked tests.
 
 ## Open implementation decisions
 

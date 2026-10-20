@@ -1,12 +1,15 @@
 import { useId } from 'react';
 import { label } from '../types/clothing';
 import type { RecommendationRequest, RecommendationResponse } from '../types/recommendation';
+import type { OutfitExplanation } from '../types/aiRecommendation';
 import { RecommendationCard } from './RecommendationCard';
 
-export function RecommendationResults({ context, response }: {
+export function RecommendationResults({ context, response, explanations = [] }: {
   context: RecommendationRequest; response: RecommendationResponse;
+  explanations?: OutfitExplanation[];
 }) {
   const headingId = useId();
+  const explanationsByRank = new Map(explanations.map(entry => [entry.rank, entry.explanation]));
   return <section aria-labelledby={headingId}>
     <h2 id={headingId}>Ranked outfits</h2>
     <p role="status">{response.recommendations.length} recommendation{response.recommendations.length === 1 ? '' : 's'} returned.</p>
@@ -20,6 +23,7 @@ export function RecommendationResults({ context, response }: {
       ? <div className="empty-state"><h3>No complete outfit matches the selected occasion, season, and formality.</h3>
         <p>Try adjusting the formality range or selecting a different context.</p></div>
       : <div className="recommendation-list">{response.recommendations.map((outfit, index) =>
-        <RecommendationCard key={`${outfit.outfit_type}-${outfit.items.map(item => item.id).join('-')}`} outfit={outfit} rank={index + 1} />)}</div>}
+        <RecommendationCard key={`${outfit.outfit_type}-${outfit.items.map(item => item.id).join('-')}`}
+          outfit={outfit} rank={index + 1} explanation={explanationsByRank.get(index + 1)} />)}</div>}
   </section>;
 }

@@ -3,7 +3,9 @@ import { formalityLabels, label } from '../types/clothing';
 import type { OutfitRecommendation } from '../types/recommendation';
 import { ClothingImage } from './ClothingImage';
 
-export function RecommendationCard({ outfit, rank }: { outfit: OutfitRecommendation; rank: number }) {
+export function RecommendationCard({ outfit, rank, explanation }: {
+  outfit: OutfitRecommendation; rank: number; explanation?: string;
+}) {
   const headingId = useId();
   const breakdown = outfit.score_breakdown;
   const components = [
@@ -29,6 +31,10 @@ export function RecommendationCard({ outfit, rank }: { outfit: OutfitRecommendat
         </div>
       </li>)}
     </ul>
+    {explanation && <div className="outfit-explanation">
+      <h4>Why AI Stylist recommends this outfit</h4>
+      <p>{explanation}</p>
+    </div>}
     <h4>Score breakdown</h4>
     <dl className="score-breakdown" aria-label="Score breakdown">
       {components.map(([name, value]) => <div key={name}><dt>{name}</dt><dd>{signed(value)}</dd></div>)}

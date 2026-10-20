@@ -12,8 +12,15 @@ export interface AIRequestInterpretation {
   formality_max: FormalityLevel;
   summary: string;
 }
+export interface OutfitExplanation {
+  rank: number;
+  explanation: string;
+}
 export interface AIRecommendationResponse {
   interpretation: AIRequestInterpretation;
   context: RecommendationRequest;
   result: RecommendationResponse;
+  // Optional for compatibility with a backend that predates Task L.
+  explanation_status?: 'available' | 'unavailable' | 'not_applicable';
+  explanations?: OutfitExplanation[];
 }

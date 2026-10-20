@@ -5,7 +5,7 @@ import pytest
 from sqlalchemy.orm import Session
 
 from app.core.config import Settings, get_settings
-from app.services import ai_interpreter, recommendations
+from app.services import ai_explainer, ai_interpreter, recommendations
 from tests.integration.test_recommendations_api import (
     make_item, scenario, snapshot_database, snapshot_images,
 )
@@ -23,6 +23,10 @@ def ai(client, monkeypatch):
     parse = factory.return_value.__enter__.return_value.responses.parse
     parse.return_value = SimpleNamespace(status="completed", output_parsed=INTERPRETATION)
     monkeypatch.setattr(ai_interpreter, "OpenAI", factory)
+    # These interpreter regressions exercise the optional explanation fallback.
+    monkeypatch.setattr(ai_explainer, "explain_outfits", MagicMock(
+        side_effect=ai_explainer.AIExplanationUnavailable(),
+    ))
     return parse
 
 
@@ -54,7 +58,7 @@ def test_valid_request_calls_exact_task_h_engine_and_matches_manual(client, ai, 
     expected_context = {"occasion": "interview", "season": "fall", "formality_min": 3, "formality_max": 4, "limit": 1}
     assert body["interpretation"] == INTERPRETATION
     assert body["context"] == expected_context
-    assert set(body) == {"interpretation", "context", "result"}
+    assert set(body) == {"interpretation", "context", "result", "explanation_status", "explanations"}
     spy.assert_called_once()
     assert spy.call_args.args[1].model_dump(mode="json") == expected_context
     assert ai.call_args.kwargs["input"] == [{"role": "user", "content": "Interview please"}]

@@ -5,7 +5,7 @@ from app.core.config import Settings, get_settings
 from app.db.session import get_db
 from app.schemas.ai_recommendation import AIRecommendationRequest, AIRecommendationResponse
 from app.schemas.recommendation import RecommendationRequest
-from app.services import ai_interpreter, recommendations
+from app.services import ai_explainer, ai_interpreter, recommendations, user_profile
 
 router = APIRouter(prefix="/ai/recommendations", tags=["ai recommendations"])
 
@@ -27,8 +27,24 @@ def create_ai_recommendations(
         season=request.season,
         limit=request.limit,
     )
-    return AIRecommendationResponse(
+    result = recommendations.recommend_outfits(db, context)
+    response = AIRecommendationResponse(
         interpretation=interpretation,
         context=context,
-        result=recommendations.recommend_outfits(db, context),
+        result=result,
     )
+    if not result.recommendations:
+        response.explanation_status = "not_applicable"
+        return response
+    profile = user_profile.get_profile(db)
+    try:
+        response.explanations = ai_explainer.explain_outfits(
+            request.prompt, context, result, settings,
+            preferred_colors=tuple(profile.preferred_colors) if profile else (),
+            disliked_colors=tuple(profile.disliked_colors) if profile else (),
+        )
+        response.explanation_status = "available"
+    except ai_explainer.AIExplanationUnavailable:
+        # Keep the original Task H result and default unavailable/empty fields.
+        pass
+    return response
