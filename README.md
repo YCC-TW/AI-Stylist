@@ -14,6 +14,9 @@ Build a minimal virtual wardrobe that can store clothing items with images and s
 
 ## Evaluation and isolated demo (Task K)
 
+For the professor presentation, use the [6–8 minute demo operator guide](docs/demo-guide.md),
+including live-AI startup, demo-isolation checks, speaking notes, and offline fallback.
+
 From `backend/` with the Python environment activated:
 
 ```powershell
